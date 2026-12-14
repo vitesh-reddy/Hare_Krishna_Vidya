@@ -11,18 +11,18 @@ export const BlogAdminProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [publishedBlogsCount, setPublishedBlogsCount] = useState(-1);
   const [subscribers, setSubscribers] = useState([]);
+  const [savingBlog, setSavingBlog] = useState(false);
+  const [deletingBlogId, setDeletingBlogId] = useState(null);
+  const [togglingBlogIds, setTogglingBlogIds] = useState([]);
 
   const blogCache = useRef({});
 
   const fetchPublishedBlogsCount = useCallback(async () => {
-    setLoading(true);
     try {
       const response = await axiosInstance.get('/blogs/published-count');
       setPublishedBlogsCount(response.data.count);
     } catch (error) {
       toast.error('Failed to fetch Published Blogs.');
-    } finally {
-      setLoading(false);
     }
   }, []);
 
@@ -30,7 +30,7 @@ export const BlogAdminProvider = ({ children }) => {
     if (publishedBlogsCount === -1) fetchPublishedBlogsCount();  
   }, []);
 
-  const fetchBlogs = useCallback(async (page = 1, limit = 10) => {
+  const fetchBlogs = useCallback(async (page = 1, limit = 10, showLoader = true) => {
     const cacheKey = `${page}-${limit}`;
     
     if (blogCache.current[cacheKey]) {
@@ -40,7 +40,7 @@ export const BlogAdminProvider = ({ children }) => {
       return;
     }
 
-    setLoading(true);
+    if (showLoader) setLoading(true);
     try {
       const response = await axiosInstance.get('/blogs/all', {
         params: { page, limit }
@@ -56,7 +56,7 @@ export const BlogAdminProvider = ({ children }) => {
     } catch (error) {
       toast.error('Failed to fetch blog posts.');
     } finally {
-      setLoading(false);
+      if (showLoader) setLoading(false);
     }
   }, []);
 
@@ -65,63 +65,75 @@ export const BlogAdminProvider = ({ children }) => {
   };
 
   const createBlog = async (data, page, limit) => {
-    setLoading(true);
+    setSavingBlog(true);
     try {
       await axiosInstance.post('/blogs/create', data);
 
       toast.success('Blog post created successfully.');
       invalidateCache();
-      await fetchBlogs(page, limit);
+      await fetchBlogs(page, limit, false);
     } catch (error) {
       toast.error('Failed to create blog post.');
       throw error;
     } finally {
-      setLoading(false);
+      setSavingBlog(false);
     }
   };
 
   const updateBlog = async (id, data, page, limit) => {
-    setLoading(true);
+    setSavingBlog(true);
     try {
       await axiosInstance.put(`/blogs/update/${id}`, data);
       toast.success('Blog post updated successfully.');
       invalidateCache();
-      await fetchBlogs(page, limit);
+      await fetchBlogs(page, limit, false);
     } catch (error) {
       console.log(error)
       throw error;
     } finally {
-      setLoading(false);
+      setSavingBlog(false);
     }
   };
 
   const deleteBlog = async (id, page, limit) => {
-    setLoading(true);
+    setDeletingBlogId(id);
     try {
       await axiosInstance.delete(`/blogs/delete/${id}`);
       toast.success('Blog post deleted successfully.');
 
       invalidateCache();
-      await fetchBlogs(page, limit);
+      await fetchBlogs(page, limit, false);
     } catch (error) {
       toast.error('Failed to delete blog post.');
     } finally {
-      setLoading(false);
+      setDeletingBlogId(null);
     }
   };
 
   const toggleBlogStatus = async (id, page, limit) => {
-    setLoading(true);
+    setTogglingBlogIds((prevIds) => [...prevIds, id]);
     try {
-      await axiosInstance.patch(`/blogs/toggle-status/${id}`);
+      const response = await axiosInstance.patch(`/blogs/toggle-status/${id}`);
       toast.success('Blog status updated.');
 
       invalidateCache();
-      await fetchBlogs(page, limit);
+      const updatedBlog = response.data?.item;
+      if (updatedBlog?._id === id) {
+        setPosts((prevPosts) =>
+          prevPosts.map((post) => (post._id === id ? { ...post, status: updatedBlog.status } : post))
+        );
+      } else {
+        setPosts((prevPosts) =>
+          prevPosts.map((post) =>
+            post._id === id ? { ...post, status: post.status === 'Published' ? 'Draft' : 'Published' } : post
+          )
+        );
+        await fetchBlogs(page, limit, false);
+      }
     } catch (error) {
       toast.error('Failed to update blog status.');
     } finally {
-      setLoading(false);
+      setTogglingBlogIds((prevIds) => prevIds.filter((blogId) => blogId !== id));
     }
   };
 
@@ -149,6 +161,9 @@ export const BlogAdminProvider = ({ children }) => {
         toggleBlogStatus,
         fetchSubscribers,
         loading,
+        savingBlog,
+        deletingBlogId,
+        togglingBlogIds,
       }}
     >
       {children}

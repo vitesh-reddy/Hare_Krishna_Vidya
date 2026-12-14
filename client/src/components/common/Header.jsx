@@ -1,12 +1,19 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { ChevronDown, HandHeart, Heart, Package } from 'lucide-react';
 import CartButton from '../../TSX-src/components/CartButton';
 import CreateCampaignButton from './CreateCampaignButton';
+
+const donateOptions = [
+  { path: '/donate-amount', label: 'Donate Amount', description: 'Annadaan, Vidya Daan or Sponsor a Child', icon: HandHeart },
+  { path: '/donate-items', label: 'Donate Items', description: 'Essential kits and grocery items', icon: Package },
+];
 
 const Header = () => {
   const location = useLocation();
   console.log(location);  
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isDonateMenuOpen, setIsDonateMenuOpen] = useState(false);
 
   const isActive = (path) => location.pathname === path;
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -54,16 +61,57 @@ const Header = () => {
           <div className="hidden lg:flex items-center">
             <CartButton />
             {/* <CreateCampaignButton /> */}
-            <div className="ml-[0.5rem] mr-[0.25rem] relative group font-medium font-inter rounded-[1.125rem] transition-colors duration-200 cursor-pointer inline-flex items-center justify-center bg-primary-blue shadow-custom-donate text-white px-[2rem] lg:px-[2rem] xl:px-[2rem] py-4 text-[0.8rem] lg:text-[0.8 rem] xl:text-[0.8rem] hover:bg-primary-dark focus:ring-[#0b3954]">
-              <p className="text-shadow-[0_100px_100px_rgba(71,187,255,0.30)]">Donate Now</p>
-              <div className='absolute top-[2.75rem] right-0 hidden group-hover:flex flex-col justify-evenly gap-[0.5rem] px-4 py-5 w-fit bg-[#fafcfd] font-inter shadow-custom-light text-[#1a1a1a] transition-all duration-300 rounded-[1rem] text-[0.8rem]'>
-                <Link to="/donate-amount" >
-                    <p className="w-[10rem] text-center text-shadow-[0_100px_100px_rgba(71,187,255,0.30)] hover:text-secondary-orange">Donate Amount</p>              
-                </Link>
-                <Link to="/donate-items">
-                    <p className="w-[10rem] text-center text-shadow-[0_100px_100px_rgba(71,187,255,0.30)] hover:text-secondary-orange">Donate Items</p>
-                </Link> 
-              </div>
+            <div
+              className="relative ml-[0.5rem] mr-[0.25rem]"
+              onMouseEnter={() => setIsDonateMenuOpen(true)}
+              onMouseLeave={() => setIsDonateMenuOpen(false)}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setIsDonateMenuOpen(false);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  setIsDonateMenuOpen(false);
+                  e.currentTarget.querySelector('button')?.focus();
+                }
+              }}
+            >
+              <button
+                type="button"
+                aria-expanded={isDonateMenuOpen}
+                aria-controls="donate-menu"
+                onClick={() => setIsDonateMenuOpen(true)}
+                className="inline-flex items-center gap-[0.5rem] rounded-full bg-[#c24b2e] py-[0.75rem] pl-[1.25rem] pr-[1rem] font-inter text-[0.875rem] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(194,75,46,0.7)] hover:bg-[#a63f26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b3954] focus-visible:ring-offset-2"
+              >
+                <Heart className="h-[1rem] w-[1rem] fill-current" aria-hidden="true" />
+                Donate Now
+                <ChevronDown
+                  className={`h-[1rem] w-[1rem] transition-transform duration-200 ${isDonateMenuOpen ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+              {isDonateMenuOpen && (
+                <div id="donate-menu" className="absolute right-0 top-full pt-[0.75rem]">
+                  <ul className="w-[19rem] rounded-[1.5rem] bg-white p-[0.5rem] shadow-custom-mission-vision">
+                    {donateOptions.map(({ path, label, description, icon: Icon }) => (
+                      <li key={path}>
+                        <Link
+                          to={path}
+                          onClick={() => setIsDonateMenuOpen(false)}
+                          className="flex items-start gap-[0.875rem] rounded-[1rem] p-[0.75rem] hover:bg-[#f4a261]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b3954]"
+                        >
+                          <span className="flex h-[2.5rem] w-[2.5rem] shrink-0 items-center justify-center rounded-full bg-[#F4A261]/40">
+                            <Icon className="h-[1.25rem] w-[1.25rem] text-[#0b3954]" aria-hidden="true" />
+                          </span>
+                          <span>
+                            <span className="block font-urbanist text-[1rem] font-bold text-[#2c2c2c]">{label}</span>
+                            <span className="block font-inter text-[0.8125rem] text-[#656565]">{description}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -145,19 +193,26 @@ const Header = () => {
                 </div>
               </div>
 
-              {['/donate-amount', '/donate-items'].map((link, i) => (
+              {donateOptions.map(({ path, label, icon: Icon }, i) => (
                 <div
-                  key={link}
+                  key={path}
                   className="flex justify-center pt-4 px-[4rem] transition-all duration-500 ease-in-out transform translate-x-[100%] opacity-0"
                   style={{
                     animation: `slideIn 0.4s ease forwards`,
                     animationDelay: `${675 + i * 75}ms`,
                   }}
                 >
-                  <Link to={link} onClick={toggleMobileMenu}>
-                    <button className="w-full max-w-[50rem] bg-primary-blue text-white px-[1.5rem] py-[0.75rem] rounded-[20px] text-[0.75rem] md:text-[0.9rem] shadow-custom-donate">
-                      {link === '/donate-amount' ? 'Donate Amount' : 'Donate Items'}
-                    </button>
+                  <Link
+                    to={path}
+                    onClick={toggleMobileMenu}
+                    className={`flex w-full max-w-[20rem] items-center justify-center gap-[0.5rem] rounded-full px-[1.5rem] py-[0.875rem] font-inter text-[0.9375rem] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b3954] focus-visible:ring-offset-2 ${
+                      i === 0
+                        ? 'bg-[#c24b2e] text-white hover:bg-[#a63f26]'
+                        : 'border border-[#0b3954]/30 bg-white text-[#0b3954] hover:border-[#0b3954]'
+                    }`}
+                  >
+                    <Icon className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
+                    {label}
                   </Link>
                 </div>
               ))}

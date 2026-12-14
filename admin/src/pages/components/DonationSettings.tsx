@@ -1,7 +1,5 @@
 
 import React, { useState } from 'react';
-import { Card, CardHeader, CardTitle } from '../../TSX-src/components/ui/card';
-import { Settings } from 'lucide-react';
 import ProfilePage from './ProfilePage';
 
 const DonationSettings = () => {
@@ -69,18 +67,13 @@ const DonationSettings = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <Card className="border-orange-200">
-        <CardHeader className="bg-gradient-to-r from-orange-50 to-amber-50">
-          <div className="flex items-center space-x-3">
-            <Settings className="w-6 h-6 text-orange-600" />
-            <div>
-              <CardTitle className="text-orange-800">Profile Management</CardTitle>
-              <p className="text-sm text-orange-600 mt-2">Configure Profile Settings </p>
-            </div>
-          </div>
-        </CardHeader>
-      </Card>
+    <div className="space-y-[1.5rem]">
+      <header>
+        <h1 className="font-urbanist text-[1.875rem] font-bold leading-tight text-neutral-foreground sm:text-[2.25rem]">Profile</h1>
+        <p className="mt-[0.375rem] max-w-[36rem] text-[0.9375rem] text-muted">
+          The name, email and password you use to sign in to this admin console.
+        </p>
+      </header>
 
       <ProfilePage/>
     </div>

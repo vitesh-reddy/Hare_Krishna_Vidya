@@ -6,18 +6,20 @@ import HowItWorks from './components/HowItWorks';
 import TransparencySection from './components/TransparencySection';
 import { useData } from '../../../contexts/DataContext';
 import { useEffect } from 'react';
-import Loader from '../../../components/common/Loader';
 
 const DonateItemsPage = () => {
-  const { kits, groceryItems, fetchKits, fetchGroceryItems, isLoading, error } = useData();
+  const { kits, groceryItems, fetchKits, fetchGroceryItems, error } = useData();
   useEffect(() => {
     if (!kits.length) fetchKits();
     if (!groceryItems.length) fetchGroceryItems();
   }, []);
-  if (isLoading.kits || isLoading.groceryItems) return <Loader/> ;
-  if (error.kits || error.groceryItems) return <div>Error: {error.kits || error.groceryItems}</div>;
+  if (error.kits || error.groceryItems) return (
+    <div role="alert" className="flex min-h-[60vh] items-center justify-center bg-neutral-background px-[1.5rem] text-center font-inter text-[#b42318]">
+      Error: {error.kits || error.groceryItems}
+    </div>
+  );
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-neutral-background">
       <HeroSection />
       <KitsShowcase />
       <GrocerySection />

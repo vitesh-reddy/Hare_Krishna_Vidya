@@ -1,18 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
-import { Card, CardContent, CardHeader, CardTitle } from '../../TSX-src/components/ui/card';
+import { Card, CardContent } from '../../TSX-src/components/ui/card';
 import { Button } from '../../TSX-src/components/ui/button';
 import { Input } from '../../TSX-src/components/ui/input';
 import { Textarea } from '../../TSX-src/components/ui/textarea';
 import { Label } from '../../TSX-src/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../TSX-src/components/ui/table';
-import { PlusCircle, Edit3, Trash2, Save, X, Grid2X2, Upload, ToggleLeft, ToggleRight, Eye, Users } from 'lucide-react';
+import { Plus, Pencil, Trash2, Save, X, ImagePlus, ToggleLeft, ToggleRight, Eye, Users, ArrowLeft, LoaderCircle } from 'lucide-react';
 import { useGroceryItemsAdmin } from '../../contexts/GroceryItemAdminContext';
-import Loader from '../../components/common/Loader';
 import imageCompression from 'browser-image-compression';
 
 const GroceryManagement = () => {
-  const { groceryItems, createGroceryItem, updateGroceryItem, deleteGroceryItem, toggleGroceryActiveStatus, loading, fetchGroceryItems } = useGroceryItemsAdmin();
+  const { groceryItems, createGroceryItem, updateGroceryItem, deleteGroceryItem, toggleGroceryActiveStatus, loading, savingGroceryItem, deletingGroceryItemId, togglingGroceryItemIds, fetchGroceryItems } = useGroceryItemsAdmin();
   useEffect(() => {
     if(!groceryItems.length)
       fetchGroceryItems();
@@ -153,44 +152,41 @@ const GroceryManagement = () => {
     setPreviewItem(item);
   };
 
-  if (loading) {
-    return <Loader/>;
-  }
-
   if (previewItem) {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold">Grocery Item Preview</h2>
-          <Button onClick={() => setPreviewItem(null)} variant="outline">
-            <X className="w-4 h-4 mr-2" />
+      <div className="space-y-[1.5rem]">
+        <div>
+          <Button onClick={() => setPreviewItem(null)} variant="ghost" size="sm" className="-ml-[0.75rem] mb-[0.5rem]">
+            <ArrowLeft />
             Close Preview
           </Button>
+          <h1 className="font-urbanist text-[1.875rem] font-bold leading-tight text-neutral-foreground sm:text-[2.25rem]">Grocery Item Preview</h1>
+          <p className="mt-[0.375rem] text-[0.9375rem] text-muted">A preview of the card donors see on the Donate Items page.</p>
         </div>
 
-        <Card className="group hover:shadow-2xl transition-all max-w-md mx-auto duration-300 transform hover:-translate-y-[0.5rem] bg-[#FFFFFF] border-0 shadow-lg overflow-hidden dark:bg-[#0F172A]">
+        <Card className="mx-auto max-w-[26rem] overflow-hidden rounded-[0.5rem] shadow-lg">
           <div className="relative overflow-hidden">
             <img
               src={previewItem.image}
               alt={previewItem.name}
-              className="w-full h-[25rem] object-cover group-hover:scale-105 transition-transform duration-300"
+              className="h-[20rem] w-full object-cover"
             />
-            <div className="absolute top-[1rem] right-[1rem] bg-[#16A34A] text-[#F5F7FD] px-[0.75rem] py-[0.25rem] rounded-full text-[0.875rem] font-semibold">
+            <div className="absolute right-[1rem] top-[1rem] rounded-full bg-[#16A34A] px-[0.75rem] py-[0.25rem] text-[0.875rem] font-semibold text-[#F5F7FD]">
               ₹{previewItem.price.toLocaleString()}
             </div>
           </div>
           <CardContent className="p-[1.5rem]">
-            <h3 className="text-[1.25rem] font-bold text-[#1F2937] mb-[0.5rem] dark:text-[#F5F7FD]">{previewItem.name}</h3>
-            <p className="text-[#4B5563] mb-[1rem] text-[0.875rem] leading-relaxed dark:text-[#9CA3AF]">{previewItem.description}</p>
-            <div className="mb-[1rem] p-[0.75rem] bg-[#ECFDF5] rounded-lg border border-[#BBF7D0] dark:bg-[#1A3C34] dark:border-[#15803D]">
-              <div className="flex items-center text-[#15803D] text-[0.875rem] dark:text-[#16A34A]">
-                <Users className="w-[1rem] h-[1rem] mr-[0.5rem]" />
+            <h3 className="mb-[0.5rem] text-[1.25rem] font-bold text-[#1F2937]">{previewItem.name}</h3>
+            <p className="mb-[1rem] text-[0.875rem] leading-relaxed text-[#4B5563]">{previewItem.description}</p>
+            <div className="mb-[1rem] rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] p-[0.75rem]">
+              <div className="flex items-center text-[0.875rem] text-[#15803D]">
+                <Users className="mr-[0.5rem] h-[1rem] w-[1rem]" />
                 <span className="font-medium">{previewItem.serves}</span>
               </div>
             </div>
             <Button
               onClick={() => setPreviewItem(null)}
-              className="w-full bg-[#16A34A] hover:bg-[#15803D] text-[#F5F7FD] py-[0.5rem] rounded-lg font-semibold transition-colors duration-300 text-[0.875rem] dark:bg-[#16A34A] dark:hover:bg-[#15803D] dark:text-[#F5F7FD]"
+              className="w-full rounded-lg bg-[#15803D] text-white hover:bg-[#166534]"
             >
               Close Preview
             </Button>
@@ -201,57 +197,58 @@ const GroceryManagement = () => {
   }
 
   return (
-    <div ref={componentRef} className="space-y-6">
+    <div ref={componentRef} className="flex flex-col gap-[1.5rem]">
       {showDeleteDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md shadow-lg">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Confirm Deletion
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#001b2c]/60 px-[1rem]">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="delete-grocery-title" className="w-full max-w-[26rem] rounded-[24px] bg-white p-[1.75rem] shadow-[0_24px_60px_rgba(0,27,44,0.25)]">
+            <h3 id="delete-grocery-title" className="font-urbanist text-[1.375rem] font-bold text-neutral-foreground">
+              Delete this grocery item?
             </h3>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
-              Are you sure you want to delete this grocery item? This action cannot be undone.
+            <p className="mt-[0.5rem] text-[0.9375rem] text-muted">
+              Donors can no longer find it on the Donate Items page. This cannot be undone.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="mt-[1.5rem] flex justify-end gap-[0.5rem]">
               <Button
                 variant="outline"
                 onClick={cancelDelete}
-                className="text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
+                disabled={!!deletingGroceryItemId}
               >
-                No
+                Cancel
               </Button>
               <Button
                 variant="destructive"
                 onClick={confirmDelete}
-                className="bg-red-600 hover:bg-red-700 text-white"
+                disabled={!!deletingGroceryItemId}
               >
-                Yes
+                {deletingGroceryItemId && <LoaderCircle className="animate-spin motion-reduce:animate-none" />}
+                {deletingGroceryItemId ? 'Deleting...' : 'Delete Item'}
               </Button>
             </div>
           </div>
         </div>
       )}
 
+      <header className="flex flex-col gap-[1rem] sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-urbanist text-[1.875rem] font-bold leading-tight text-neutral-foreground sm:text-[2.25rem]">Grocery Items</h1>
+          <p className="mt-[0.375rem] max-w-[36rem] text-[0.9375rem] text-muted">
+            Active items appear on the Donate Items page of the donor site.
+          </p>
+        </div>
+        <Button onClick={() => setIsEditing(true)} variant="secondary" className="self-start sm:self-auto">
+          <Plus />
+          Add Item
+        </Button>
+      </header>
+
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <Grid2X2 className="w-6 h-6 text-purple-600" />
-            <div>
-              <CardTitle>Grocery Item Management</CardTitle>
-              <p className="text-sm text-gray-600 mt-1">Manage grocery items and their pricing</p>
-            </div>
-          </div>
-          <Button onClick={() => setIsEditing(true)} className="bg-purple-600 hover:bg-purple-700">
-            <PlusCircle className="w-4 h-4 mr-2" />
-            Add Item
-          </Button>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="p-[0.75rem] sm:p-[1.25rem]">
           {isEditing && (
-            <div className="mb-6 p-6 border rounded-lg bg-purple-50">
-              <h3 className="text-lg font-semibold mb-4 text-purple-800">
+            <div className="mb-[1.5rem] rounded-[20px] bg-cream p-[1.25rem] sm:p-[1.5rem]">
+              <h3 className="mb-[1.25rem] font-urbanist text-[1.25rem] font-bold text-neutral-foreground">
                 {editingId ? 'Edit Grocery Item' : 'Add New Grocery Item'}
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-[1rem] md:grid-cols-3">
                 <div>
                   <Label htmlFor="itemName">Item Name</Label>
                   <Input
@@ -272,7 +269,7 @@ const GroceryManagement = () => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="serves">serves</Label>
+                  <Label htmlFor="serves">Serves</Label>
                   <Input
                     id="serves"
                     value={formData.serves}
@@ -280,7 +277,7 @@ const GroceryManagement = () => {
                     placeholder="e.g., 20 people"
                   />
                 </div>
-                <div className="md:col-span-2">
+                <div className="md:col-span-3">
                   <Label htmlFor="description">Description</Label>
                   <Textarea
                     id="description"
@@ -290,53 +287,57 @@ const GroceryManagement = () => {
                     rows={3}
                   />
                 </div>
-                <div className="md:col-span-2">
-                  <Label htmlFor="image">Item Image</Label>
-                  <div className="mt-2">
+                <div className="md:col-span-3">
+                  <Label htmlFor="grocery-image">Item Image</Label>
+                  <div className="mt-[0.25rem]">
                     {formData.image ? (
-                      <div className="relative">
+                      <div className="relative w-fit">
                         <img
                           src={formData.image}
                           alt="Grocery item"
-                          className="w-[20rem] h-fit mx-auto object-cover rounded-lg"
+                          className="h-[12rem] w-[18rem] max-w-full rounded-[18px] object-cover"
                         />
                         <Button
-                          size="sm"
-                          variant="destructive"
-                          className="absolute top-2 right-2"
+                          size="icon"
+                          variant="danger"
+                          className="absolute right-[0.5rem] top-[0.5rem]"
+                          aria-label="Remove item image"
                           onClick={() => {
                             setFormData({ ...formData, image: '' });
                             setImageFile(null);
                           }}
                         >
-                          <X className="w-4 h-4" />
+                          <X />
                         </Button>
                       </div>
                     ) : (
-                      <label className="border-2 border-dashed border-gray-300 rounded-lg p-6 cursor-pointer hover:border-purple-400 transition-colors">
+                      <label className="block cursor-pointer rounded-[18px] border-2 border-dashed border-cream-dark bg-white p-[1.5rem] transition-colors hover:border-accent focus-within:ring-2 focus-within:ring-primary-background focus-within:ring-offset-2">
                         <div className="text-center">
-                          <Upload className="w-8 h-8 mx-auto text-gray-400 mb-2" />
-                          <p className="text-gray-600">Click to upload item image</p>
-                          <p className="text-gray-600 text-[0.75rem]">Upload less than 5MB </p>
+                          <div className="mx-auto mb-[0.5rem] flex h-[2.75rem] w-[2.75rem] items-center justify-center rounded-full bg-cream text-secondary-deep">
+                            <ImagePlus className="h-[1.25rem] w-[1.25rem]" />
+                          </div>
+                          <p className="font-medium text-neutral-foreground">Click to upload item image</p>
+                          <p className="mt-[0.125rem] text-[0.8125rem] text-muted">Upload less than 5MB</p>
                         </div>
                         <input
+                          id="grocery-image"
                           type="file"
                           accept="image/*"
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (file) handleImageUpload(file);
                           }}
-                          className="hidden"
+                          className="sr-only"
                         />
                       </label>
                     )}
                   </div>
                 </div>
               </div>
-              <div className="flex gap-2 mt-4">
-                <Button onClick={handleSave} className="bg-green-600 hover:bg-green-700">
-                  <Save className="w-4 h-4 mr-2" />
-                  Save
+              <div className="mt-[1.25rem] flex flex-wrap gap-[0.5rem]">
+                <Button onClick={handleSave} variant="secondary" disabled={savingGroceryItem}>
+                  {savingGroceryItem ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <Save />}
+                  {savingGroceryItem ? 'Saving...' : 'Save Item'}
                 </Button>
                 <Button
                   onClick={() =>
@@ -349,87 +350,118 @@ const GroceryManagement = () => {
                   }
                   variant="outline"
                 >
-                  <Eye className="w-4 h-4 mr-2" />
+                  <Eye />
                   Preview
                 </Button>
                 <Button onClick={handleCancel} variant="outline">
-                  <X className="w-4 h-4 mr-2" />
+                  <X />
                   Cancel
                 </Button>
               </div>
             </div>
           )}
 
-          <Table>
-            <TableHeader>
+          {loading && <p role="status" className="sr-only">Loading grocery items</p>}
+          <Table className="max-md:block">
+            <TableHeader className="max-md:hidden">
               <TableRow>
-                <TableHead>Image</TableHead>
-                <TableHead>Item Name</TableHead>
-                <TableHead>Price (₹)</TableHead>
+                <TableHead className="w-[30%]">Item</TableHead>
+                <TableHead className="text-right">Price (₹)</TableHead>
                 <TableHead>Serves</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Last Updated</TableHead>
-                <TableHead>Actions</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {groceryItems.map((item) => (
-                <TableRow key={item._id}>
-                  <TableCell>
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-12 h-12 object-cover rounded"
-                    />
+            <TableBody className="max-md:block">
+              {loading && [0, 1, 2, 3, 4].map((row) => (
+                <TableRow key={`skeleton-${row}`} aria-hidden="true" className="animate-appear hover:bg-transparent max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-[0.75rem] max-md:gap-y-[0.625rem] max-md:px-[0.25rem] max-md:py-[1rem]">
+                  <TableCell className="max-md:col-span-2 max-md:p-0">
+                    <div className="flex items-center gap-[0.875rem]">
+                      <div className="h-[3rem] w-[3rem] shrink-0 animate-pulse rounded-[12px] bg-cream" />
+                      <div className="h-[0.875rem] w-[8rem] max-w-full animate-pulse rounded-full bg-[#EEE9E2]" />
+                    </div>
                   </TableCell>
-                  <TableCell className="font-medium">{item.name}</TableCell>
-                  <TableCell>₹{item.price}</TableCell>
-                  <TableCell>{item.serves}</TableCell>
-                  <TableCell>
+                  <TableCell className="max-md:hidden"><div className="ml-auto h-[0.875rem] w-[3rem] animate-pulse rounded-full bg-[#EEE9E2]" /></TableCell>
+                  <TableCell className="max-md:hidden"><div className="h-[0.75rem] w-[5rem] animate-pulse rounded-full bg-[#EEE9E2]" /></TableCell>
+                  <TableCell className="max-md:p-0 max-md:pl-[3.875rem]"><div className="h-[2rem] w-[6rem] animate-pulse rounded-full bg-[#EEE9E2]" /></TableCell>
+                  <TableCell className="max-md:hidden"><div className="h-[0.75rem] w-[5rem] animate-pulse rounded-full bg-[#EEE9E2]" /></TableCell>
+                  <TableCell className="max-md:p-0">
+                    <div className="flex justify-end gap-[0.375rem]">
+                      {[0, 1, 2].map((action) => (
+                        <div key={action} className="h-[2.25rem] w-[2.25rem] animate-pulse rounded-full bg-[#EEE9E2]" />
+                      ))}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {!loading && groceryItems.map((item) => (
+                <TableRow key={item._id} className="max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-[0.75rem] max-md:gap-y-[0.625rem] max-md:px-[0.25rem] max-md:py-[1rem]">
+                  <TableCell className="max-md:col-span-2 max-md:col-start-1 max-md:row-start-1 max-md:p-0">
+                    <div className="flex items-center gap-[0.875rem]">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="h-[3rem] w-[3rem] shrink-0 rounded-[12px] bg-cream object-cover"
+                      />
+                      <div className="min-w-0">
+                        <p className="font-semibold leading-snug">{item.name}</p>
+                        <p className="mt-[0.125rem] text-[0.8125rem] text-muted md:hidden">
+                          ₹{Number(item.price).toLocaleString('en-IN')}, serves {item.serves}
+                        </p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right font-urbanist text-[1rem] font-bold tabular-nums max-md:hidden">₹{Number(item.price).toLocaleString('en-IN')}</TableCell>
+                  <TableCell className="text-muted max-md:hidden">{item.serves}</TableCell>
+                  <TableCell className="max-md:col-start-1 max-md:row-start-2 max-md:p-0 max-md:pl-[3.875rem]">
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() => toggleItemStatus(item._id)}
-                      className="flex items-center gap-2"
+                      disabled={togglingGroceryItemIds.includes(item._id)}
+                      aria-busy={togglingGroceryItemIds.includes(item._id)}
+                      className={`h-[2rem] border-0 px-[0.75rem] disabled:opacity-70 ${
+                        item.active
+                          ? 'bg-[#E7F5EC] text-[#1F6B43] hover:bg-[#D3EDDD]'
+                          : 'bg-[#EFEDEA] text-[#5f5f5f] hover:bg-[#E4E1DC]'
+                      }`}
                     >
-                      {item.active ? (
-                        <>
-                          <ToggleRight className="w-4 h-4 text-green-600" />
-                          Active
-                        </>
-                      ) : (
-                        <>
-                          <ToggleLeft className="w-4 h-4 text-gray-400" />
-                          Inactive
-                        </>
-                      )}
+                      {togglingGroceryItemIds.includes(item._id)
+                        ? <LoaderCircle className="animate-spin motion-reduce:animate-none" />
+                        : item.active ? <ToggleRight /> : <ToggleLeft />}
+                      {item.active ? 'Active' : 'Inactive'}
+                      {togglingGroceryItemIds.includes(item._id) && <span className="sr-only">, updating</span>}
                     </Button>
                   </TableCell>
-                  <TableCell className="text-sm text-gray-500">
+                  <TableCell className="whitespace-nowrap text-[0.8125rem] text-muted max-md:hidden">
                     {new Date(item.lastUpdated).toLocaleDateString()}
                   </TableCell>
-                  <TableCell>
-                    <div className="flex gap-2">
+                  <TableCell className="max-md:col-start-2 max-md:row-start-2 max-md:self-center max-md:p-0">
+                    <div className="flex justify-end gap-[0.375rem]">
                       <Button
-                        size="sm"
+                        size="icon"
                         variant="outline"
                         onClick={() => handlePreview(item)}
+                        aria-label={`Preview ${item.name}`}
                       >
-                        <Eye className="w-4 h-4" />
+                        <Eye />
                       </Button>
                       <Button
-                        size="sm"
+                        size="icon"
                         variant="outline"
                         onClick={() => handleEdit(item)}
+                        aria-label={`Edit ${item.name}`}
                       >
-                        <Edit3 className="w-4 h-4" />
+                        <Pencil />
                       </Button>
                       <Button
-                        size="sm"
-                        variant="destructive"
+                        size="icon"
+                        variant="danger"
                         onClick={() => handleDeleteClick(item._id)}
+                        aria-label={`Delete ${item.name}`}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 />
                       </Button>
                     </div>
                   </TableCell>

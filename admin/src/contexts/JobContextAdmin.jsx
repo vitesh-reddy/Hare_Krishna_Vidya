@@ -12,6 +12,8 @@ export const JobAdminProvider = ({ children }) => {
   const [applicationCounts, setApplicationCounts] = useState({});
   const [isLoadingJobs, setIsLoadingJobs] = useState(false);
   const [isLoadingApplications, setIsLoadingApplications] = useState(false);
+  const [togglingJobIds, setTogglingJobIds] = useState([]);
+  const [applicationsSummary, setApplicationsSummary] = useState({});
   const [hasMoreJobs, setHasMoreJobs] = useState(true);
   const [hasMoreApplications, setHasMoreApplications] = useState(true);
   const [lastSkip, setLastSkip] = useState(-10);
@@ -120,6 +122,7 @@ export const JobAdminProvider = ({ children }) => {
   }, []);
 
   const toggleJobStatus = useCallback(async (id, currentStatus) => {
+    setTogglingJobIds(prev => [...prev, id]);
     try {
       const response = await axiosInstance.patch(`/jobs/${id}/toggle-status`);
       setJobs(prev => prev.map(job => job._id === id ? response.data.job : job));
@@ -130,6 +133,8 @@ export const JobAdminProvider = ({ children }) => {
     } catch (error) {
       toast.error('Failed to toggle job status');
       throw error;
+    } finally {
+      setTogglingJobIds(prev => prev.filter(jobId => jobId !== id));
     }
   }, []);
 
@@ -155,6 +160,15 @@ export const JobAdminProvider = ({ children }) => {
     } catch (error) {
       toast.error('Failed to update application status');
       throw error;
+    }
+  }, []);
+
+  const fetchApplicationsSummary = useCallback(async () => {
+    try {
+      const response = await axiosInstance.get('/applications/summary');
+      setApplicationsSummary(Object.fromEntries(response.data.summary.map(entry => [entry.jobId, entry])));
+    } catch (error) {
+      toast.error('Failed to fetch applications summary');
     }
   }, []);
 
@@ -221,6 +235,9 @@ export const JobAdminProvider = ({ children }) => {
       hasMoreApplications,
       isLoadingJobs,
       isLoadingApplications,
+      togglingJobIds,
+      applicationsSummary,
+      fetchApplicationsSummary,
       activeJobsCount,
       setApplications,
       fetchJobs,

@@ -3,9 +3,11 @@ import React from 'react';
 import { useCart } from '../contexts/CartContext';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { Input } from '../components/ui/input';
-import { Trash2, Plus, ShoppingCart, ArrowLeft, Home } from 'lucide-react';
+import { Card } from '../components/ui/card';
+import QuantityStepper from '../components/QuantityStepper';
+import PageBanner from '../../components/common/PageBanner';
+import BlurImage from '../../components/common/BlurImage';
+import { Trash2, ArrowLeft, BadgeCheck, Lock, Mail } from 'lucide-react';
 
 const Cart = () => {
   const { cartItems, removeFromCart, updateQuantity, getTotalItems, getTotalPrice, clearCart } = useCart();
@@ -16,181 +18,141 @@ const Cart = () => {
     navigate('/donate', { state: { cartItems } });
   };
 
-  const Breadcrumb = () => (  
-    <div className="flex items-center space-x-2 text-sm text-gray-600 mb-6">
-      <Button 
-        variant="ghost" 
-        size="sm"
-        onClick={() => navigate('/donate-items')}
-        className="p-0 h-auto text-orange-600 hover:text-orange-700"
-      >
-        <Home className="w-4 h-4 mr-1" />
-        Home
-      </Button>
-      <span>›</span>
-      <Button 
-        variant="ghost" 
-        size="sm"
-        onClick={() => navigate('/donate-items/?scrollTo=kits')}
-        className="p-0 h-auto text-orange-600 hover:text-orange-700"
-      >
-        Kits
-      </Button>
-      <span>›</span>
-      <span className="text-gray-800 font-medium">Cart</span>
-    </div>
-  );
+  const breadcrumb = [
+    { label: 'Donate Items', onClick: () => navigate('/donate-items') },
+    { label: 'Kits', onClick: () => navigate('/donate-items/?scrollTo=kits') },
+    { label: 'Cart' },
+  ];
 
   if (cartItems.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
-        <div className="container mx-auto px-6 max-w-4xl">
-          <Breadcrumb />
-          <div className="text-center py-16">
-            <ShoppingCart className="w-24 h-24 text-gray-300 mx-auto mb-6" />
-            <h1 className="text-3xl font-bold text-gray-800 mb-4">Your Cart is Empty</h1>
-            <p className="text-gray-600 mb-8">Add some kits to your cart to make a difference!</p>
-            <Button 
-              onClick={() => navigate('/donate-items/?scrollTo=kits')}
-              className="bg-orange-600 hover:bg-orange-700"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Browse Kits
-            </Button>
-          </div>
-        </div>
+      <div className="min-h-screen bg-neutral-background pb-[4rem]">
+        <PageBanner
+          image="/assets/img_image_14.png"
+          breadcrumb={breadcrumb}
+          title="Your Cart is Empty"
+          subtitle="Add some kits to your cart to make a difference!"
+        >
+          <Button size="lg" onClick={() => navigate('/donate-items/?scrollTo=kits')} className="mt-[1.75rem]">
+            <ArrowLeft aria-hidden="true" />
+            Browse Kits
+          </Button>
+        </PageBanner>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-6 max-w-4xl">
-        <div className="mb-8">
-          <Breadcrumb />
-          <Button 
-            variant="ghost" 
-            onClick={() => navigate('/donate-items/?scrollTo=kits')}
-            className="mb-4"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Continue Shopping
-          </Button>
-          
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">Your Donation Cart</h1>
-          <p className="text-gray-600">
-            {getTotalItems()} {getTotalItems() === 1 ? 'kit' : 'kits'} selected for donation
-          </p>
-        </div>
+    <div className="min-h-screen bg-neutral-background pb-[4rem]">
+      <PageBanner
+        image="/assets/img_image_14.png"
+        breadcrumb={breadcrumb}
+        title="Your Donation Cart"
+        subtitle={`${getTotalItems()} ${getTotalItems() === 1 ? 'item' : 'items'} selected for donation`}
+        className="pb-[6rem] md:pb-[7.5rem]"
+      />
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-4">
+      <div className="relative z-10 mx-auto -mt-[4rem] grid max-w-[72rem] grid-cols-1 gap-[1.5rem] px-[1.5rem] md:-mt-[5rem] md:px-[2.5rem] lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-[2rem]">
+        <Card className="p-[1.25rem] md:p-[2rem]">
+          <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
+            <h2 className="font-urbanist text-[1.5rem] font-bold text-[#2c2c2c]">Items in your cart</h2>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/donate-items/?scrollTo=kits')}>
+              <ArrowLeft aria-hidden="true" />
+              Continue Shopping
+            </Button>
+          </div>
+
+          <ul className="mt-[0.5rem] divide-y divide-[#e0e0e0]">
             {cartItems.map((item) => (
-              <Card key={item.id} className="p-6">
-                <div className="flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-6">
-                  <img  loading="lazy" 
-                    src={item.image} 
-                    alt={item.name}
-                    className="w-full md:w-32 h-32 object-cover rounded-lg"
+              <li
+                key={item.id}
+                className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-[1rem] gap-y-[1rem] py-[1.25rem] sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:items-center"
+              >
+                <BlurImage
+                  src={item.image}
+                  alt={item.name}
+                  sizes="96px"
+                  className="h-[4.5rem] w-[4.5rem] rounded-[1rem] bg-[#edf2f7] sm:h-[6rem] sm:w-[6rem]"
+                  imgClassName="object-cover"
+                />
+                <div className="min-w-0">
+                  <h3 className="font-urbanist text-[1.125rem] font-bold text-[#2c2c2c] md:text-[1.25rem]">{item.name}</h3>
+                  <p className="mt-[0.25rem] line-clamp-2 font-inter text-[0.875rem] text-[#656565]">{item.description}</p>
+                  <p className="mt-[0.375rem] font-inter text-[0.875rem] font-semibold text-[#c24b2e]">
+                    ₹{item.price.toLocaleString()} each
+                  </p>
+                </div>
+
+                <div className="col-span-2 flex flex-wrap items-center justify-between gap-[0.75rem] sm:col-span-1 sm:flex-col sm:items-end">
+                  <QuantityStepper
+                    label={`quantity of ${item.name}`}
+                    value={item.quantity}
+                    onDecrease={() => updateQuantity(item.id, item.quantity - 1)}
+                    onIncrease={() => updateQuantity(item.id, item.quantity + 1)}
+                    onChange={(e) => updateQuantity(item.id, parseInt(e.target.value) || 1)}
                   />
-                  <div className="flex-1">
-                    <h3 className="text-xl font-semibold mb-2">{item.name}</h3>
-                    <p className="text-gray-600 mb-3">{item.description}</p>
-                    <p className="text-orange-600 font-semibold">₹{item.price.toLocaleString()} each</p>
-                  </div>
-                  
-                  <div className="flex flex-col items-end space-y-4">
-                    <div className="flex items-center space-x-3">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                      >
-                        -
-                      </Button>
-                      <Input
-                        type="number"
-                        value={item.quantity}
-                        onChange={(e) => updateQuantity(item.id, parseInt(e.target.value) || 1)}
-                        className="w-16 text-center"
-                        min="1"
-                      />
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                      >
-                        <Plus className="w-4 h-4" />
-                      </Button>
-                    </div>
-                    
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => removeFromCart(item.id)}
-                      className="text-red-600 hover:text-red-700"
-                    >
-                      <Trash2 className="w-4 h-4 mr-2" />
-                      Remove
-                    </Button>
-                    
-                    <p className="font-semibold text-lg">
-                      ₹{(item.price * item.quantity).toLocaleString()}
-                    </p>
-                  </div>
+                  <p className="font-urbanist text-[1.375rem] font-bold text-[#2c2c2c]">
+                    ₹{(item.price * item.quantity).toLocaleString()}
+                  </p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeFromCart(item.id)}
+                    className="text-[#b42318] hover:bg-[#fef3f2] hover:text-[#912018]"
+                  >
+                    <Trash2 aria-hidden="true" />
+                    Remove
+                  </Button>
                 </div>
-              </Card>
+              </li>
             ))}
+          </ul>
+        </Card>
+
+        <aside className="h-fit rounded-[1.5rem] bg-[#edf2f7] p-[1.5rem] shadow-custom-mission-vision lg:sticky lg:top-[7rem]">
+          <div className="inline-flex items-center gap-[0.5rem] rounded-[24px] bg-gradient-to-r from-[#e8e8e8] to-white px-[1rem] py-[0.625rem] shadow-custom-numKeys">
+            <img src="/assets/img_shines.png" alt="" className="h-[1rem] w-[1rem]" />
+            <h2 className="font-inter text-[0.9375rem] font-semibold text-black">Donation Summary</h2>
           </div>
-          
-          <div className="lg:col-span-1">
-            <Card className="sticky top-8">
-              <CardHeader>
-                <CardTitle>Donation Summary</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  {cartItems.map((item) => (
-                    <div key={item.id} className="flex justify-between text-sm">
-                      <span>{item.name} × {item.quantity}</span>
-                      <span>₹{(item.price * item.quantity).toLocaleString()}</span>
-                    </div>
-                  ))}
-                </div>
-                
-                <div className="border-t pt-4">
-                  <div className="flex justify-between font-semibold text-lg">
-                    <span>Total</span>
-                    <span>₹{getTotalPrice().toLocaleString()}</span>
-                  </div>
-                </div>
-                
-                <div className="text-sm text-gray-600">
-                  <p>✅ 80G Tax Exemption Available</p>
-                  <p>🔒 Secure Payment Gateway</p>
-                  <p>📧 Instant Receipt & Updates</p>
-                </div>
-                
-                <div className="space-y-3">
-                  <Button 
-                    onClick={handleCheckout}
-                    className="w-full bg-orange-600 hover:bg-orange-700 py-3"
-                  >
-                    Proceed to Donation
-                  </Button>
-                  
-                  <Button 
-                    onClick={clearCart}
-                    variant="outline"
-                    className="w-full"
-                  >
-                    Clear Cart
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+
+          <ul className="mt-[1.25rem] space-y-[0.5rem] font-inter text-[0.875rem] text-[#2c2c2c]">
+            {cartItems.map((item) => (
+              <li key={item.id} className="flex justify-between gap-[1rem]">
+                <span className="text-[#656565]">{item.name} × {item.quantity}</span>
+                <span className="font-semibold">₹{(item.price * item.quantity).toLocaleString()}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-[1.25rem] border-t border-[#cfcfcf] pt-[1.25rem]">
+            <p className="font-urbanist text-[2.75rem] font-bold leading-none text-[#2c2c2c]">
+              ₹{getTotalPrice().toLocaleString()}
+            </p>
+            <p className="mt-[0.5rem] font-inter text-[0.9375rem] font-semibold text-[#656565]">Total</p>
           </div>
-        </div>
+
+          <ul className="mt-[1.25rem] space-y-[0.625rem] border-t border-[#cfcfcf] pt-[1.25rem] font-inter text-[0.875rem] text-[#2c2c2c]">
+            <li className="flex items-center gap-[0.625rem]">
+              <BadgeCheck className="h-[1.125rem] w-[1.125rem] shrink-0 text-[#c24b2e]" aria-hidden="true" />
+              80G Tax Exemption Available
+            </li>
+            <li className="flex items-center gap-[0.625rem]">
+              <Lock className="h-[1.125rem] w-[1.125rem] shrink-0 text-[#c24b2e]" aria-hidden="true" />
+              Secure Payment Gateway
+            </li>
+            <li className="flex items-center gap-[0.625rem]">
+              <Mail className="h-[1.125rem] w-[1.125rem] shrink-0 text-[#c24b2e]" aria-hidden="true" />
+              Instant Receipt & Updates
+            </li>
+          </ul>
+
+          <Button size="lg" onClick={handleCheckout} className="mt-[1.5rem] w-full">
+            Proceed to Donation
+          </Button>
+          <Button variant="outline" onClick={clearCart} className="mt-[0.75rem] w-full">
+            Clear Cart
+          </Button>
+        </aside>
       </div>
     </div>
   );

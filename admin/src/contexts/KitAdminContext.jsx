@@ -10,6 +10,9 @@ export const KitAdminProvider = ({ children }) => {
   const [kits, setKits] = useState([]);
   const [activeKitsCount, setActiveKitsCount] = useState(-1);
   const [loading, setLoading] = useState(false);
+  const [savingKit, setSavingKit] = useState(false);
+  const [deletingKitId, setDeletingKitId] = useState(null);
+  const [togglingKitIds, setTogglingKitIds] = useState([]);
 
   const fetchKits = useCallback(async () => {
     console.log("Kits Fetch Called");
@@ -25,14 +28,11 @@ export const KitAdminProvider = ({ children }) => {
   }, []);
 
   const fetchActiveKitsCount = useCallback(async () => {
-    setLoading(true);
     try {
       const response = await axiosInstance.get('/kits/active-count');
       setActiveKitsCount(response.data.count);
     } catch (error) {
       toast.error('Failed to fetch active kits count.');
-    } finally {
-      setLoading(false);
     }
   }, []);
 
@@ -41,7 +41,7 @@ export const KitAdminProvider = ({ children }) => {
   }, []);
 
   const createKit = async (data, imageFile) => {
-    setLoading(true);
+    setSavingKit(true);
     try {
       let imageUrl = data.image;
       if (imageFile) {
@@ -60,12 +60,12 @@ export const KitAdminProvider = ({ children }) => {
       toast.error('Failed to create kit.');
       throw error;
     } finally {
-      setLoading(false);
+      setSavingKit(false);
     }
   };
 
   const updateKit = async (id, data, imageFile) => {
-    setLoading(true);
+    setSavingKit(true);
     try {
       let imageUrl = data.image;
       if (imageFile) {
@@ -86,12 +86,12 @@ export const KitAdminProvider = ({ children }) => {
       toast.error('Failed to update kit.');
       throw error;
     } finally {
-      setLoading(false);
+      setSavingKit(false);
     }
   };
 
   const deleteKit = async (id) => {
-    setLoading(true);
+    setDeletingKitId(id);
     try {
       await axiosInstance.delete(`/kits/${id}`);
       setKits((prevKits) => prevKits.filter((kit) => kit._id !== id));
@@ -99,12 +99,12 @@ export const KitAdminProvider = ({ children }) => {
     } catch (error) {
       toast.error('Failed to delete kit.');
     } finally {
-      setLoading(false);
+      setDeletingKitId(null);
     }
   };
 
   const toggleKitActiveStatus = async (id) => {
-    setLoading(true);
+    setTogglingKitIds((prevIds) => [...prevIds, id]);
     try {
       const response = await axiosInstance.patch(`/kits/${id}/active`);
       const updatedKit = response.data.item;
@@ -115,7 +115,7 @@ export const KitAdminProvider = ({ children }) => {
     } catch (error) {
       toast.error('Failed to update kit status.');
     } finally {
-      setLoading(false);
+      setTogglingKitIds((prevIds) => prevIds.filter((kitId) => kitId !== id));
     }
   };
 
@@ -130,6 +130,9 @@ export const KitAdminProvider = ({ children }) => {
         deleteKit,
         toggleKitActiveStatus,
         loading,
+        savingKit,
+        deletingKitId,
+        togglingKitIds,
       }}
     >
       {children}

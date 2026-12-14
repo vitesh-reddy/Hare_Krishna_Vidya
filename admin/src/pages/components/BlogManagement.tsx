@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../../TSX-src/components/ui/card';
+import { Card, CardContent } from '../../TSX-src/components/ui/card';
 import { Button } from '../../TSX-src/components/ui/button';
 import { Input } from '../../TSX-src/components/ui/input';
 import { Label } from '../../TSX-src/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../TSX-src/components/ui/table';
-import { PlusCircle, Edit3, Trash2, Save, X, Eye, Upload, ArrowLeft, Calendar, User, Tag, FileText } from 'lucide-react';
+import { Plus, Pencil, Trash2, Save, X, Eye, ImagePlus, ArrowLeft, User, Tag, Mail, Copy, ChevronLeft, ChevronRight, ToggleLeft, ToggleRight, LoaderCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useBlogsAdmin } from '../../contexts/BlogAdminContext';
 import Loader from '../../components/common/Loader';
@@ -13,7 +13,7 @@ import BlogEditor from './BlogEditor';
 import dayjs from 'dayjs';
 
 const BlogManagement = () => {
-  const { posts, totalBlogsCount, createBlog, updateBlog, deleteBlog, toggleBlogStatus, loading, fetchBlogs, subscribers, fetchSubscribers } = useBlogsAdmin();
+  const { posts, totalBlogsCount, createBlog, updateBlog, deleteBlog, toggleBlogStatus, loading, savingBlog, deletingBlogId, togglingBlogIds, fetchBlogs, subscribers, fetchSubscribers } = useBlogsAdmin();
   const editorRef = useRef(null);
   const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
   const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
@@ -231,8 +231,8 @@ const BlogManagement = () => {
           <button
             key={i}
             onClick={() => handlePageChange(i)}
-            className={`px-[0.5rem] py-[0.25rem] mx-[0.25rem] text-[0.875rem] rounded-[0.25rem] ${
-              currentPage === i ? 'bg-[#f97316] text-white' : 'bg-[#f8f3ec] text-[#404958] hover:bg-[#fef3c7]'
+            className={`mx-[0.125rem] h-[2.25rem] min-w-[2.25rem] rounded-full px-[0.5rem] text-[0.875rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-background ${
+              currentPage === i ? 'bg-primary-background text-white' : 'text-primary-blue hover:bg-cream'
             }`}
             disabled={currentPage === i}
           >
@@ -245,8 +245,8 @@ const BlogManagement = () => {
         <button
           key={1}
           onClick={() => handlePageChange(1)}
-          className={`px-[0.5rem] py-[0.25rem] mx-[0.25rem] text-[0.875rem] rounded-[0.25rem] ${
-            currentPage === 1 ? 'bg-[#f97316] text-white' : 'bg-[#f8f3ec] text-[#404958] hover:bg-[#fef3c7]'
+          className={`mx-[0.125rem] h-[2.25rem] min-w-[2.25rem] rounded-full px-[0.5rem] text-[0.875rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-background ${
+            currentPage === 1 ? 'bg-primary-background text-white' : 'text-primary-blue hover:bg-cream'
           }`}
           disabled={currentPage === 1}
         >
@@ -258,8 +258,8 @@ const BlogManagement = () => {
           <button
             key={2}
             onClick={() => handlePageChange(2)}
-            className={`px-[0.5rem] py-[0.25rem] mx-[0.25rem] text-[0.875rem] rounded-[0.25rem] ${
-              currentPage === 2 ? 'bg-[#f97316] text-white' : 'bg-[#f8f3ec] text-[#404958] hover:bg-[#fef3c7]'
+            className={`mx-[0.125rem] h-[2.25rem] min-w-[2.25rem] rounded-full px-[0.5rem] text-[0.875rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-background ${
+              currentPage === 2 ? 'bg-primary-background text-white' : 'text-primary-blue hover:bg-cream'
             }`}
             disabled={currentPage === 2}
           >
@@ -272,7 +272,7 @@ const BlogManagement = () => {
       const rightSiblingIndex = Math.min(totalPages - 2, currentPage + siblingCount);
 
       if (leftSiblingIndex > 3) {
-        pages.push(<span key="start-ellipsis" className="px-[0.5rem] py-[0.25rem] mx-[0.25rem] text-[0.875rem] text-[#6b7280]">...</span>);
+        pages.push(<span key="start-ellipsis" className="mx-[0.125rem] px-[0.25rem] text-[0.875rem] text-muted">...</span>);
       }
 
       for (let i = leftSiblingIndex; i <= rightSiblingIndex; i++) {
@@ -281,8 +281,8 @@ const BlogManagement = () => {
             <button
               key={i}
               onClick={() => handlePageChange(i)}
-              className={`px-[0.5rem] py-[0.25rem] mx-[0.25rem] text-[0.875rem] rounded-[0.25rem] ${
-                currentPage === i ? 'bg-[#f97316] text-white' : 'bg-[#f8f3ec] text-[#404958] hover:bg-[#fef3c7]'
+              className={`mx-[0.125rem] h-[2.25rem] min-w-[2.25rem] rounded-full px-[0.5rem] text-[0.875rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-background ${
+                currentPage === i ? 'bg-primary-background text-white' : 'text-primary-blue hover:bg-cream'
               }`}
               disabled={currentPage === i}
             >
@@ -293,7 +293,7 @@ const BlogManagement = () => {
       }
 
       if (rightSiblingIndex < totalPages - 2) {
-        pages.push(<span key="end-ellipsis" className="px-[0.5rem] py-[0.25rem] mx-[0.25rem] text-[0.875rem] text-[#6b7280]">...</span>);
+        pages.push(<span key="end-ellipsis" className="mx-[0.125rem] px-[0.25rem] text-[0.875rem] text-muted">...</span>);
       }
 
       for (let i = Math.max(totalPages - 1, rightSiblingIndex + 1); i <= totalPages; i++) {
@@ -302,8 +302,8 @@ const BlogManagement = () => {
             <button
               key={i}
               onClick={() => handlePageChange(i)}
-              className={`px-[0.5rem] py-[0.25rem] mx-[0.25rem] text-[0.875rem] rounded-[0.25rem] ${
-                currentPage === i ? 'bg-[#f97316] text-white' : 'bg-[#f8f3ec] text-[#404958] hover:bg-[#fef3c7]'
+              className={`mx-[0.125rem] h-[2.25rem] min-w-[2.25rem] rounded-full px-[0.5rem] text-[0.875rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-background ${
+                currentPage === i ? 'bg-primary-background text-white' : 'text-primary-blue hover:bg-cream'
               }`}
               disabled={currentPage === i}
             >
@@ -317,62 +317,63 @@ const BlogManagement = () => {
     return pages;
   };
 
-  if (loading) {
-    return <Loader />;
-  }
-
   if (previewPost) {
     return (
-      <div className="w-full pb-[5rem] bg-[#fdfcf9] text-[#1f1f1f] min-h-screen">
-        <div
-          className="relative font-playfair w-full h-[30rem] bg-cover bg-center flex items-center justify-center text-center text-white"
-          style={{ backgroundImage: `url(${previewPost.image || '/assets/placeholder.png'})` }}
-        >
-          <button
-            onClick={() => setPreviewPost(null)}
-            className="z-50 absolute top-[1.5rem] md:top-[2rem] left-[1.5rem] md:left-[2rem] text-[0.75rem] md:text-[0.9rem] px-[0.6rem] md:px-[0.75rem] py-[0.4rem] md:py-[0.45rem] bg-white/10 rounded-full"
-          >
-            <p className="flex items-center justify-center gap-[0.25rem]">
-              <ArrowLeft className="w-[0.85rem]" /> Back to Editor
-            </p>
-          </button>
-          <div className="absolute inset-0 bg-black bg-opacity-50" />
-          <div className="relative z-10 px-[1.5rem]">
-            <h1 className="w-[70%] mx-auto text-[1.75rem] md:text-[2.25rem] lg:text-[2.5rem] font-bold leading-tight">
+      <div className="w-full pb-[3rem] text-[#1f1f1f]">
+        <div className="mb-[1rem] flex flex-wrap items-center justify-between gap-[0.75rem]">
+          <Button variant="outline" onClick={() => setPreviewPost(null)}>
+            <ArrowLeft />
+            Back to Blogs
+          </Button>
+          <p className="text-[0.875rem] text-muted">This is how the post reads on the donor site.</p>
+        </div>
+
+        <div className="relative flex min-h-[24rem] items-center justify-center overflow-hidden rounded-[40px] bg-[#001b2c] text-center font-playfair text-white sm:min-h-[30rem]">
+          {previewPost.image && (
+            <img src={previewPost.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          )}
+          <div className="absolute inset-0 bg-black/50" />
+          <div className="relative z-10 px-[1.5rem] py-[3rem]">
+            <h1 className="mx-auto w-full text-[1.75rem] font-bold leading-tight sm:w-[80%] md:text-[2.25rem] lg:text-[2.5rem]">
               {previewPost.title}
             </h1>
             {previewPost.excerpt && (
-              <p className="w-[80%] mx-auto text-[1rem] lg:text-[1.125rem] mt-[0.5rem]">
+              <p className="mx-auto mt-[0.5rem] w-full text-[1rem] sm:w-[80%] lg:text-[1.125rem]">
                 {previewPost.excerpt}
               </p>
             )}
-            <div className="text-[0.875rem] mt-[0.5rem] opacity-80">
-              <p className="leading-[1rem] text-[0.75rem] sm:text-[0.8rem] md:text-[0.9rem] lg:text-[1rem] flex items-center justify-center gap-[0.5rem]">
-                <img  loading="lazy" src="/assets/Profile Icon.svg" alt="" draggable={false} />
-                By {previewPost.author} &nbsp; • &nbsp;
-                <img  loading="lazy" src="/assets/Calendar Icon.svg" alt="" draggable={false} />
-                {new Date(previewPost.date).toLocaleDateString('en-US', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
-                })}
+            <div className="mt-[0.75rem] text-[0.875rem] opacity-90">
+              <p className="flex flex-wrap items-center justify-center gap-x-[1rem] gap-y-[0.5rem] text-[0.8125rem] leading-[1rem] md:text-[0.9375rem]">
+                <span className="flex items-center gap-[0.5rem]">
+                  <img loading="lazy" src="/assets/Profile Icon.svg" alt="" draggable={false} />
+                  By {previewPost.author}
+                </span>
+                <span className="flex items-center gap-[0.5rem]">
+                  <img loading="lazy" src="/assets/Calendar Icon.svg" alt="" draggable={false} />
+                  {new Date(previewPost.date).toLocaleDateString('en-US', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </span>
               </p>
             </div>
           </div>
         </div>
 
         <div
-          className="w-[60vw] mt-[2rem] mx-auto"
+          className="mx-auto mt-[2rem] w-full max-w-[48rem] rounded-[24px] bg-white p-[1.5rem] font-playfair text-[1rem] shadow-custom-mission-vision sm:p-[2.5rem] [&_a]:text-[#1d4ed8] [&_a]:underline"
           dangerouslySetInnerHTML={{ __html: previewPost.content }}
         />
 
-        <div className="fixed bottom-6 right-6 z-50 hidden md:block">
+        <div className="fixed bottom-[1.5rem] right-[1.5rem] z-50 hidden md:block">
           <Button
             onClick={() => setPreviewPost(null)}
-            variant="outline"
-            className="bg-orange-500 text-white hover:bg-orange-600 border-none rounded-full p-4 shadow-lg hover:shadow-xl transition-all duration-300"
+            size="icon"
+            aria-label="Back to Blogs"
+            className="h-[3.5rem] w-[3.5rem] shadow-[0_12px_30px_rgba(0,27,44,0.3)] [&_svg]:size-[1.5rem]"
           >
-            <ArrowLeft className="w-6 h-6" />
+            <ArrowLeft />
           </Button>
         </div>
       </div>
@@ -381,72 +382,68 @@ const BlogManagement = () => {
 
   if (isCreating) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="border-b border-gray-200 bg-white/95 backdrop-blur-sm top-0 z-40">
-          <div className="px-6 py-4">
-            <div className="flex items-center justify-between max-w-6xl mx-auto">
-              <div className="flex items-center gap-4">
-                <Button
-                  variant="ghost"
-                  onClick={handleCancel}
-                  className="flex items-center gap-2 hover:bg-gray-100"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  Back
-                </Button>
-                <div className="h-6 w-px bg-gray-300" />
-                <h1 className="text-xl font-semibold text-gray-800">
-                  {editingId ? 'Edit Story' : 'Write a Story'}
-                </h1>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-gray-500">Drafted upon Save</span>
-                <Button
-                  onClick={handleSave}
-                  className="bg-green-600 hover:bg-green-700 text-white"
-                  size="sm"
-                >
-                  <Save className="w-4 h-4 mr-2" />
-                  Save Blog
-                </Button>
-              </div>
+      <div className="pb-[3rem]">
+        <div className="sticky top-[4.5rem] z-20 mb-[1.5rem] rounded-full bg-white/95 px-[0.75rem] py-[0.5rem] shadow-custom-mission-vision backdrop-blur-sm lg:top-[1rem]">
+          <div className="flex items-center justify-between gap-[0.75rem]">
+            <div className="flex min-w-0 items-center gap-[0.5rem] sm:gap-[0.75rem]">
+              <Button
+                variant="ghost"
+                onClick={handleCancel}
+              >
+                <ArrowLeft />
+                Back
+              </Button>
+              <div className="hidden h-[1.5rem] w-px bg-border-light sm:block" />
+              <h1 className="truncate font-urbanist text-[1.125rem] font-bold text-neutral-foreground sm:text-[1.25rem]">
+                {editingId ? 'Edit Story' : 'Write a Story'}
+              </h1>
+            </div>
+            <div className="flex shrink-0 items-center gap-[0.75rem]">
+              {!editingId && (
+                <span className="hidden text-[0.8125rem] text-muted md:inline">Saved as a draft. Publish it from the list.</span>
+              )}
+              <Button
+                onClick={handleSave}
+                variant="secondary"
+                disabled={savingBlog}
+              >
+                {savingBlog ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <Save />}
+                {savingBlog ? 'Saving...' : 'Save Blog'}
+              </Button>
             </div>
           </div>
         </div>
 
-        <div className="max-w-5xl mx-auto">
-          <div className="px-6 py-12">
+        <div className="mx-auto max-w-[52rem] space-y-[1.5rem]">
             {formData.image ? (
-              <div className="relative mb-12 group">
+              <div className="relative">
                 <img
                   src={formData.image}
                   alt="Cover"
-                  className="w-full h-80 object-cover rounded-xl shadow-lg"
+                  className="h-[14rem] w-full rounded-[24px] object-cover shadow-custom-mission-vision sm:h-[20rem]"
                 />
-                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 rounded-xl flex items-center justify-center">
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    className="opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                    onClick={() => {
-                      setFormData({ ...formData, image: '' });
-                      setImageFile(null);
-                    }}
-                  >
-                    <X className="w-4 h-4 mr-2" />
-                    Remove Cover
-                  </Button>
-                </div>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  className="absolute right-[1rem] top-[1rem]"
+                  onClick={() => {
+                    setFormData({ ...formData, image: '' });
+                    setImageFile(null);
+                  }}
+                >
+                  <X />
+                  Remove Cover
+                </Button>
               </div>
             ) : (
-              <label className="block mb-12 border-2 border-dashed border-gray-300 rounded-xl p-12 cursor-pointer hover:border-orange-400 hover:bg-orange-50/50 transition-all duration-200 group">
+              <label className="group block cursor-pointer rounded-[24px] border-2 border-dashed border-cream-dark bg-white p-[2.5rem] transition-colors hover:border-accent hover:bg-cream/50 focus-within:ring-2 focus-within:ring-primary-background focus-within:ring-offset-2">
                 <div className="text-center">
-                  <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4 group-hover:bg-orange-100 transition-colors">
-                    <Upload className="w-8 h-8 text-gray-400 group-hover:text-orange-500" />
+                  <div className="mx-auto mb-[1rem] flex h-[3.5rem] w-[3.5rem] items-center justify-center rounded-full bg-cream text-secondary-deep">
+                    <ImagePlus className="h-[1.5rem] w-[1.5rem]" />
                   </div>
-                  <p className="text-xl text-gray-700 mb-2 font-medium">Add a cover image</p>
-                  <p className="text-sm text-gray-500">Drag and drop an image, or click to browse</p>
-                  <p className="text-xs text-gray-400 mt-2">Recommended: 1600 x 900 pixels</p>
+                  <p className="font-urbanist text-[1.25rem] font-bold text-neutral-foreground">Add a cover image</p>
+                  <p className="mt-[0.25rem] text-[0.875rem] text-muted">Choose an image from your computer</p>
+                  <p className="mt-[0.5rem] text-[0.8125rem] text-muted">Recommended: 1600 x 900 pixels</p>
                 </div>
                 <input
                   type="file"
@@ -455,7 +452,7 @@ const BlogManagement = () => {
                     const file = e.target.files?.[0];
                     if (file) handleImageUpload(file);
                   }}
-                  className="hidden"
+                  className="sr-only"
                 />
               </label>
             )}
@@ -470,21 +467,15 @@ const BlogManagement = () => {
               onExcerptChange={(excerpt) => setFormData({ ...formData, excerpt })}
             />
 
-            <div className="mt-16 pt-8 border-t border-gray-200">
-              <div className="bg-gray-50 rounded-xl p-8">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                    <FileText className="w-5 h-5 text-orange-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900">Story Settings</h3>
-                    <p className="text-sm text-gray-600">Configure your story's metadata and settings</p>
-                  </div>
+            <section className="rounded-[24px] bg-white p-[1.5rem] shadow-custom-mission-vision sm:p-[2rem]">
+                <div className="mb-[1.5rem]">
+                  <h3 className="font-urbanist text-[1.25rem] font-bold text-neutral-foreground">Story Settings</h3>
+                  <p className="mt-[0.25rem] text-[0.875rem] text-muted">Who wrote it, and up to 3 tags shown with the post</p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="author" className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                      <User className="w-4 h-4" />
+                <div className="grid grid-cols-1 gap-[1.5rem] md:grid-cols-2">
+                  <div>
+                    <Label htmlFor="author" className="flex items-center gap-[0.5rem]">
+                      <User className="h-[1rem] w-[1rem] text-muted" />
                       Author
                     </Label>
                     <Input
@@ -492,49 +483,46 @@ const BlogManagement = () => {
                       value={formData.author}
                       onChange={(e) => setFormData({ ...formData, author: e.target.value })}
                       placeholder="Enter author name"
-                      className="bg-white border-gray-300 focus:border-orange-400 focus:ring-orange-400"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="tags" className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                      <Tag className="w-4 h-4" />
+                  <div>
+                    <Label htmlFor="tags" className="flex items-center gap-[0.5rem]">
+                      <Tag className="h-[1rem] w-[1rem] text-muted" />
                       Tags
                     </Label>
-                    <div className="flex gap-2 mb-2">
+                    <div className="mb-[0.75rem] flex gap-[0.5rem]">
                       <Input
                         id="tags"
                         value={tagInput}
                         onChange={(e) => setTagInput(e.target.value)}
                         placeholder="Add a tag"
                         onKeyPress={(e) => e.key === 'Enter' && addTag()}
-                        className="bg-white border-gray-300 focus:border-orange-400 focus:ring-orange-400"
                       />
-                      <Button type="button" onClick={addTag} variant="outline">
+                      <Button type="button" onClick={addTag} variant="outline" className="h-[2.75rem]">
                         Add
                       </Button>
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-[0.5rem]">
                       {formData.tags.map((tag, index) => (
                         <span
                           key={index}
-                          className="bg-orange-100 text-orange-600 px-3 py-1 rounded-full text-sm flex items-center gap-2"
+                          className="flex items-center gap-[0.375rem] rounded-full bg-cream py-[0.25rem] pl-[0.75rem] pr-[0.375rem] text-[0.8125rem] font-medium text-secondary-deep"
                         >
                           {tag}
                           <button
                             type="button"
                             onClick={() => removeTag(tag)}
-                            className="text-orange-400 hover:text-orange-600"
+                            aria-label={`Remove tag ${tag}`}
+                            className="rounded-full p-[0.125rem] hover:bg-cream-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-background"
                           >
-                            <X className="w-3 h-3" />
+                            <X className="h-[0.875rem] w-[0.875rem]" />
                           </button>
                         </span>
                       ))}
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
+            </section>
         </div>
       </div>
     );
@@ -551,30 +539,31 @@ const BlogManagement = () => {
   const handleCloseViewSubscribers = () => setShowSubscribers(false)
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-[1.5rem]">
       {showDeleteDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md shadow-lg">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Confirm Deletion
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#001b2c]/60 px-[1rem]">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="delete-blog-title" className="w-full max-w-[26rem] rounded-[24px] bg-white p-[1.75rem] shadow-[0_24px_60px_rgba(0,27,44,0.25)]">
+            <h3 id="delete-blog-title" className="font-urbanist text-[1.375rem] font-bold text-neutral-foreground">
+              Delete this blog post?
             </h3>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
-              Are you sure you want to delete this blog post? This action cannot be undone.
+            <p className="mt-[0.5rem] text-[0.9375rem] text-muted">
+              It is removed from the admin and from the donor site. This cannot be undone.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="mt-[1.5rem] flex justify-end gap-[0.5rem]">
               <Button
                 variant="outline"
                 onClick={cancelDelete}
-                className="text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
+                disabled={!!deletingBlogId}
               >
-                No
+                Cancel
               </Button>
               <Button
                 variant="destructive"
                 onClick={confirmDelete}
-                className="bg-red-600 hover:bg-red-700 text-white"
+                disabled={!!deletingBlogId}
               >
-                Yes
+                {deletingBlogId && <LoaderCircle className="animate-spin motion-reduce:animate-none" />}
+                {deletingBlogId ? 'Deleting...' : 'Delete Post'}
               </Button>
             </div>
           </div>
@@ -583,176 +572,219 @@ const BlogManagement = () => {
 
       {showSubscribers && (
         <div
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 transition-all"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#001b2c]/60 px-[1rem] backdrop-blur-sm"
           onClick={handleCloseViewSubscribers}
           role="dialog"
           aria-modal="true"
+          aria-labelledby="subscribers-title"
           tabIndex={-1}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[30rem] max-h-[80vh] overflow-y-auto p-6 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 animate-fade-in"
+            className="relative max-h-[80vh] w-full max-w-[30rem] overflow-y-auto rounded-[28px] bg-white p-[1.5rem] shadow-[0_24px_60px_rgba(0,27,44,0.3)] sm:p-[1.75rem]"
           >
-            <button
+            <Button
+              variant="outline"
+              size="icon"
               onClick={handleCloseViewSubscribers}
-              className="absolute top-4 right-4 p-1 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+              className="absolute right-[1rem] top-[1rem]"
               aria-label="Close dialog"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+              <X />
+            </Button>
 
-            <div className="mb-6">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-900/50 text-orange-600 dark:text-orange-300">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-white">
+            <div className="mb-[1.25rem] flex items-center gap-[0.75rem] pr-[3rem]">
+              <div className="flex h-[2.75rem] w-[2.75rem] items-center justify-center rounded-full bg-cream text-secondary-deep">
+                <Mail className="h-[1.25rem] w-[1.25rem]" />
+              </div>
+              <div>
+                <h2 id="subscribers-title" className="font-urbanist text-[1.5rem] font-bold text-neutral-foreground">
                   Blog Subscribers
                 </h2>
+                <p className="text-[0.8125rem] text-muted">Total subscribers: {subscribers?.length || 0}</p>
               </div>
-              <div className="h-1 w-20 bg-orange-500 rounded-full"></div>
             </div>
 
-            <div className="flex justify-end mb-4">
-              <button
+            <div className="mb-[1rem] flex justify-end">
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => {
                   const emails = subscribers.map(s => s.email).join(', ');
                   navigator.clipboard.writeText(emails);
                   toast.success('All emails copied to clipboard!');
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-orange-50 dark:bg-orange-900/30 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-orange-600 dark:text-orange-300 rounded-lg transition-colors"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                </svg>
+                <Copy />
                 Copy All Emails
-              </button>
+              </Button>
             </div>
 
-            <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg shadow-sm border border-gray-200 dark:border-gray-600 overflow-hidden">
+            <div className="overflow-hidden rounded-[18px] border border-[#F1ECE4] bg-neutral-background">
               {subscribers ? (
-                <ul className="divide-y divide-gray-200 dark:divide-gray-600">
+                <ul className="divide-y divide-[#F1ECE4]">
                   {subscribers.length > 0 ? (
                     subscribers.map(({ email, _id, subscribedAt }) => (
-                      <li 
-                        key={_id} 
-                        className="p-4 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group relative"
-                        onClick={() => {
-                          navigator.clipboard.writeText(email);
-                          toast.success('Email copied to clipboard!');
-                        }}
-                      >
-                        <div className="flex justify-between items-center cursor-pointer">
-                          <div className="font-inter text-[0.75rem] text-gray-800 dark:text-gray-100 truncate pr-2">
+                      <li key={_id}>
+                        <button
+                          type="button"
+                          title="Click to copy"
+                          className="flex w-full items-center justify-between gap-[1rem] px-[1rem] py-[0.875rem] text-left transition-colors hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-background"
+                          onClick={() => {
+                            navigator.clipboard.writeText(email);
+                            toast.success('Email copied to clipboard!');
+                          }}
+                        >
+                          <span className="truncate text-[0.875rem] font-medium text-neutral-foreground">
                             {email}
-                            <span className="absolute left-0 -top-6 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                              Click to copy
-                            </span>
-                          </div>
-                          <div className="text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                          </span>
+                          <span className="whitespace-nowrap text-[0.75rem] text-muted">
                             {dayjs(subscribedAt).fromNow()}
-                          </div>
-                        </div>
+                          </span>
+                        </button>
                       </li>
                     ))
                   ) : (
-                    <li className="p-8 text-center text-gray-500 dark:text-gray-400">
+                    <li className="p-[2rem] text-center text-[0.875rem] text-muted">
                       No subscribers found
                     </li>
                   )}
                 </ul>
               ) : (
-                <div className="p-8 text-center">
-                  <Loader />
-                </div>
+                <Loader size="inline" label="Loading subscribers" />
               )}
             </div>
-
-            <div className="pt-6 text-center text-sm text-gray-500 dark:text-gray-400">
-              <p>Total subscribers: {subscribers?.length || 0}</p>
-            </div>
+            <p className="pt-[1rem] text-center text-[0.75rem] text-muted">Select an email to copy it.</p>
           </div>
         </div>
       )}
-      <Card className="border-0 shadow-lg">
-        <CardHeader className="flex flex-row items-center justify-between">         
-          <CardTitle>Blog Posts </CardTitle>   
-          <div className='flex items-center justify-center gap-[0.5rem]'>
-            <Button
-              onClick={handleViewSubscribers}
-              className=" text-white shadow-md"
-            >
-              View Subscribers
-            </Button>
-            <Button
-              onClick={() => setIsCreating(true)}
-              className="bg-orange-600 hover:bg-orange-700 text-white shadow-md"
-            >
-              <PlusCircle className="w-4 h-4 mr-2" />
-              Write New Story
-            </Button>
-          </div>         
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
+
+      <header className="flex flex-col gap-[1rem] sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-urbanist text-[1.875rem] font-bold leading-tight text-neutral-foreground sm:text-[2.25rem]">Blogs</h1>
+          <p className="mt-[0.375rem] max-w-[36rem] text-[0.9375rem] text-muted">
+            Published posts appear on the Blogs page of the donor site. Drafts stay here until you publish them.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-[0.5rem]">
+          <Button
+            onClick={handleViewSubscribers}
+          >
+            <Mail />
+            View Subscribers
+          </Button>
+          <Button
+            onClick={() => setIsCreating(true)}
+            variant="secondary"
+          >
+            <Plus />
+            Write New Story
+          </Button>
+        </div>
+      </header>
+
+      <Card>
+        <CardContent className="p-[0.75rem] sm:p-[1.25rem]">
+          {loading && <p role="status" className="sr-only">Loading blog posts</p>}
+          <Table className="max-md:block">
+            <TableHeader className="max-md:hidden">
               <TableRow>
-                <TableHead className='w-[35%]'>Title</TableHead>
+                <TableHead className="w-[42%]">Title</TableHead>
                 <TableHead>Author</TableHead>
                 <TableHead>Created at</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Actions</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {posts.map((post) => (
-                <TableRow key={post._id}>
-                  <TableCell className="font-medium w-fit">
-                    <p className='line-clamp-2 w-[98%] mx-auto'> {post.title}</p>
+            <TableBody className="max-md:block">
+              {loading && [0, 1, 2, 3, 4].map((row) => (
+                <TableRow key={`skeleton-${row}`} aria-hidden="true" className="animate-appear hover:bg-transparent max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-[0.75rem] max-md:gap-y-[0.625rem] max-md:px-[0.25rem] max-md:py-[1rem]">
+                  <TableCell className="max-md:col-span-2 max-md:p-0">
+                    <div className="flex items-center gap-[0.875rem]">
+                      <div className="h-[3rem] w-[4.25rem] shrink-0 animate-pulse rounded-[12px] bg-cream" />
+                      <div className="h-[0.875rem] w-[14rem] max-w-full animate-pulse rounded-full bg-[#EEE9E2]" />
+                    </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="max-md:hidden"><div className="h-[0.75rem] w-[8rem] animate-pulse rounded-full bg-[#EEE9E2]" /></TableCell>
+                  <TableCell className="max-md:hidden"><div className="h-[0.75rem] w-[5.5rem] animate-pulse rounded-full bg-[#EEE9E2]" /></TableCell>
+                  <TableCell className="max-md:p-0 max-md:pl-[5.125rem]"><div className="h-[2rem] w-[6.5rem] animate-pulse rounded-full bg-[#EEE9E2]" /></TableCell>
+                  <TableCell className="max-md:p-0">
+                    <div className="flex justify-end gap-[0.375rem]">
+                      {[0, 1, 2].map((action) => (
+                        <div key={action} className="h-[2.25rem] w-[2.25rem] animate-pulse rounded-full bg-[#EEE9E2]" />
+                      ))}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {!loading && posts.map((post) => (
+                <TableRow key={post._id} className="max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-[0.75rem] max-md:gap-y-[0.625rem] max-md:px-[0.25rem] max-md:py-[1rem]">
+                  <TableCell className="max-md:col-span-2 max-md:col-start-1 max-md:row-start-1 max-md:p-0">
+                    <div className="flex items-center gap-[0.875rem]">
+                      <img
+                        src={post.image}
+                        alt=""
+                        loading="lazy"
+                        className="h-[3rem] w-[4.25rem] shrink-0 rounded-[12px] bg-cream object-cover"
+                      />
+                      <div className="min-w-0">
+                        <p className="line-clamp-2 font-semibold leading-snug">{post.title}</p>
+                        <p className="mt-[0.125rem] text-[0.8125rem] text-muted md:hidden">
+                          {new Date(post.date).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-muted max-md:hidden">
                     {post.author.slice(0, 30)}
                     {post.author.length > 30 && <span>...</span>}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="whitespace-nowrap text-muted max-md:hidden">
                     {new Date(post.date).toLocaleDateString('en-US', {
                       year: 'numeric',
                       month: 'short',
                       day: 'numeric',
                     })}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="max-md:col-start-1 max-md:row-start-2 max-md:p-0 max-md:pl-[5.125rem]">
                     <Button
                       size="sm"
                       variant="outline"
-                      className={`text-xs ${
+                      className={`h-[2rem] border-0 px-[0.75rem] disabled:opacity-70 ${
                         post.status === 'Published'
-                          ? 'bg-green-100 text-green-600 hover:bg-green-200'
-                          : 'bg-yellow-100 text-yellow-600 hover:bg-yellow-200'
+                          ? 'bg-[#E7F5EC] text-[#1F6B43] hover:bg-[#D3EDDD]'
+                          : 'bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A]'
                       }`}
                       onClick={() => toggleBlogStatus(post._id, currentPage, postsPerPage)}
+                      disabled={togglingBlogIds.includes(post._id)}
+                      aria-busy={togglingBlogIds.includes(post._id)}
                     >
+                      {togglingBlogIds.includes(post._id)
+                        ? <LoaderCircle className="animate-spin motion-reduce:animate-none" />
+                        : post.status === 'Published' ? <ToggleRight /> : <ToggleLeft />}
                       {post.status}
+                      {togglingBlogIds.includes(post._id) && <span className="sr-only">, updating</span>}
                     </Button>
                   </TableCell>
-                  <TableCell>
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="outline" onClick={() => handlePreview(post)}>
-                        <Eye className="w-4 h-4" />
+                  <TableCell className="max-md:col-start-2 max-md:row-start-2 max-md:self-center max-md:p-0">
+                    <div className="flex justify-end gap-[0.375rem]">
+                      <Button size="icon" variant="outline" onClick={() => handlePreview(post)} aria-label={`Preview ${post.title}`}>
+                        <Eye />
                       </Button>
-                      <Button size="sm" variant="outline" onClick={() => handleEdit(post)}>
-                        <Edit3 className="w-4 h-4" />
+                      <Button size="icon" variant="outline" onClick={() => handleEdit(post)} aria-label={`Edit ${post.title}`}>
+                        <Pencil />
                       </Button>
                       <Button
-                        size="sm"
-                        variant="destructive"
+                        size="icon"
+                        variant="danger"
                         onClick={() => handleDeleteClick(post._id)}
+                        aria-label={`Delete ${post.title}`}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 />
                       </Button>
                     </div>
                   </TableCell>
@@ -760,23 +792,27 @@ const BlogManagement = () => {
               ))}
             </TableBody>
           </Table>
-          <div className="flex items-center justify-between gap-[0.5rem] px-[2rem] pt-[1.5rem] pb-[2rem]">
-            <button
+          <nav aria-label="Blog pages" className="flex items-center justify-between gap-[0.5rem] border-t border-[#F1ECE4] px-[0.25rem] pt-[1rem] sm:px-[0.5rem]">
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1 || loading}
-              className="px-[0.75rem] py-[0.25rem] text-[0.875rem] text-[#404958] disabled:opacity-50"
             >
-              ← Previous
-            </button>
-            <div>{renderPagination()}</div>
-            <button
+              <ChevronLeft />
+              Previous
+            </Button>
+            <div className="flex flex-wrap justify-center">{renderPagination()}</div>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === totalPages || loading}
-              className="px-[0.75rem] py-[0.25rem] text-[0.875rem] text-[#404958] disabled:opacity-50"
             >
-              Next →
-            </button>
-          </div>
+              Next
+              <ChevronRight />
+            </Button>
+          </nav>
         </CardContent>
       </Card>
     </div>

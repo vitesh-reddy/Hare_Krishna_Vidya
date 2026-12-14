@@ -1,6 +1,7 @@
 import WhiteGlowDiv from '@/components/common/WhiteGlowDiv';
 import React, { useEffect, useState } from 'react';
 import PointItem from './PointItem';
+import BlurImage from '@/components/common/BlurImage';
 
 const Mission_VisionSection = () => {
   const [status, setStatus] = useState('mission');
@@ -96,14 +97,14 @@ const Mission_VisionSection = () => {
         </div>
 
         <div className="rounded-[0px_30px_30px_0px] overflow-hidden relative w-[50%] flex items-center justify-center">
-          <img
-            loading="lazy"
+          <BlurImage
             key={status + '-image'}
             src={content.imgUrl}
             alt={status}
-            className={`rounded-[0px_30px_30px_0px] w-full h-full object-cover transition-opacity ease-out-in duration-500 ${
+            className={`rounded-[0px_30px_30px_0px] w-full h-full transition-opacity ease-out-in duration-500 ${
               fadeIn ? 'opacity-100' : 'opacity-80'
             }`}
+            imgClassName="object-cover"
           />
         </div>
       </div>

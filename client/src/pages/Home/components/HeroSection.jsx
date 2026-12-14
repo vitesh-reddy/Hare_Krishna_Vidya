@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import StatsCard from './StatsCard';
 import ActionCard from './ActionCard';
+import BlurImage from '@/components/common/BlurImage';
 
 const HeroSection = () => {
   const [showNotification, setShowNotification] = useState(false);
@@ -19,10 +20,12 @@ const HeroSection = () => {
     <section className="relative bg-[#001b2c] rounded-[40px] mx-auto mb-8 overflow-hidden max-w-[120rem] w-[95%] h-[28rem] md:h-[40rem] lg:h-[48rem] 2xl:h-[80rem] lg:px-4">
       <div className="absolute inset-0">
         <div className='absolute inset-0 bg-black/10' ></div>
-        <img
+        <BlurImage
           src="/assets/Home Hero Image.png"
           alt="Children receiving food"
-          className="w-full h-full object-cover rounded-[40px] opacity-70"
+          priority
+          className="w-full h-full rounded-[40px] opacity-70"
+          imgClassName="object-cover"
         />
       </div>
       <div

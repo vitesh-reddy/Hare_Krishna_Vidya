@@ -1,5 +1,7 @@
 
+import { lazy, Suspense, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import AdminSidebar from './components/AdminSidebar';
 import DashboardOverview from './components/DashboardOverview';
 import BlogManagement from './components/BlogManagement';
@@ -9,13 +11,17 @@ import KitManagement from './components/KitManagement';
 import GroceryManagement from './components/GroceryManagement';
 import { useAdminAuth } from '../contexts/AdminAuthContext';
 import { Button } from '../TSX-src/components/ui/button';
+import Loader from '../components/common/Loader';
+
+const DonationInsights = lazy(() => import('./components/DonationInsights'));
 
 
 const AdminDashboard = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const currentSection = searchParams.get('section') || 'dashboard';
-  const { adminInfo, showLogoutDialog } = useAdminAuth();
+  const { showLogoutDialog } = useAdminAuth();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const renderContent = () => {
     switch (currentSection) {
@@ -27,6 +33,12 @@ const AdminDashboard = () => {
         return <KitManagement />;
       case 'grocery':
         return <GroceryManagement />;
+      case 'insights':
+        return (
+          <Suspense fallback={<Loader size="inline" label="Loading donations" />}>
+            <DonationInsights />
+          </Suspense>
+        );
       case 'profile':
         return <DonationSettings />;
       default:
@@ -34,60 +46,35 @@ const AdminDashboard = () => {
     }
   };
 
-  const getSectionTitle = () => {
-    switch (currentSection) {
-      case 'blog':
-        return 'Blog Management';
-      case 'jobs':
-        return 'Jobs & Applications';
-      case 'donations':
-        return 'Donation Kits';
-      case 'grocery':
-        return 'Grocery Items';
-      case 'profile':
-        return 'Profile Management';
-      default:
-        return 'Dashboard Overview';
-    }
-  };
-
   return (
-  <div className="min-h-screen bg-gradient-to-br from-[#FFF7ED] via-[#FEF3C7] to-[#FEF9C3] dark:from-[#7C2D12] dark:via-[#B45309] dark:to-[#CA8A04]">
-    <div className="flex w-full">
-      <AdminSidebar />
-      
-      <div className="flex-1 overflow-hidden">
-        <div className="bg-[#FFFFFF]/80 backdrop-blur-sm border-b border-[#FED7AA] px-[1.5rem] py-[1rem] dark:border-[#EA580C]">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-[1.5rem] font-bold text-[#1F2937] dark:text-[#F5F7FD]">{getSectionTitle()}</h1>
-              <p className="text-[#4B5563] text-[0.875rem] mt-[0.25rem] dark:text-[#9CA3AF]">
-                {currentSection === 'dashboard' && 'Welcome to your admin dashboard'}
-                {currentSection === 'blog' && 'Manage blog posts and content'}
-                {currentSection === 'jobs' && 'Post jobs and manage applications'}
-                {currentSection === 'donations' && 'Create and manage donation kits'}
-                {currentSection === 'grocery' && 'Manage grocery items and pricing'}
-                {currentSection === 'profile' && 'Configure Profile Settings'}
-              </p>
-            </div>
-            
-            <div className="flex items-center space-x-[1rem]">
-              <div className="text-right">
-                <p className="text-[0.875rem] font-medium text-[#374151] dark:text-[#D1D5DB]">{adminInfo.name}</p>
-                <p className="text-[0.75rem] text-[#6B7280] dark:text-[#9CA3AF]">{adminInfo.email}</p>
-              </div>
-              <div className="w-[2.5rem] h-[2.5rem] bg-[#F97316] rounded-full flex items-center justify-center dark:bg-[#FDBA74]">
-                <span className="text-[#FFFFFF] font-semibold">A</span>
-              </div>
-            </div>
-          </div>
-        </div>
+  <div className="min-h-screen bg-neutral-background font-inter text-neutral-foreground lg:flex">
+    <div className="lg:w-[17.5rem] lg:shrink-0 lg:bg-cream">
+      <AdminSidebar isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+    </div>
 
-        <div className="p-[1.5rem] overflow-y-auto h-[calc(100vh-5rem)]">
-          {showLogoutDialog && <LogoutDialog />} 
-          {renderContent()}
-        </div>
-      </div>
+    <div className="min-w-0 flex-1">
+      <header className="sticky top-0 z-30 flex h-[4rem] items-center justify-between border-b border-border-light bg-neutral-background/95 px-[1rem] backdrop-blur-sm sm:px-[1.5rem] lg:hidden">
+        <p className="font-inter text-[1.0625rem] font-bold">
+          <span className="text-primary-blue">HARE KRISHNA</span>
+          <span className="text-accent-yellow"> VIDYA</span>
+        </p>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setIsMenuOpen(true)}
+          aria-label="Open menu"
+          aria-expanded={isMenuOpen}
+          aria-controls="admin-sidebar"
+          className="[&_svg]:size-[1.5rem]"
+        >
+          <Menu />
+        </Button>
+      </header>
+
+      <main className="mx-auto w-full max-w-[90rem] px-[1rem] pb-[3rem] pt-[1.25rem] sm:px-[1.5rem] lg:px-[2.5rem] lg:pt-[2rem]">
+        {showLogoutDialog && <LogoutDialog />}
+        {renderContent()}
+      </main>
     </div>
   </div>
 )
@@ -99,42 +86,34 @@ export default AdminDashboard;
  const LogoutDialog = () => {
   const { logout, setShowLogoutDialog } = useAdminAuth();
   const navigate = useNavigate();
-  
+
   const confirmLogout = () => {
     logout();
     navigate('/login');
     setShowLogoutDialog(false);
   }
-  
+
   const cancelLogout = () => {
     setShowLogoutDialog(false);
-  }    
+  }
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md shadow-lg">
-          <h3 className="text-[1.25rem] font-semibold text-red-500 dark:text-white mb-2">
-            Confirm Logout
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#001b2c]/60 px-[1rem] backdrop-blur-sm">
+        <div role="dialog" aria-modal="true" aria-labelledby="logout-title" className="w-full max-w-[26rem] rounded-[24px] bg-white p-[1.75rem] shadow-[0_24px_60px_rgba(0,27,44,0.25)]">
+          <h3 id="logout-title" className="font-urbanist text-[1.375rem] font-bold text-neutral-foreground">
+            Log out of the admin console?
           </h3>
-          <p className="text-gray-600 dark:text-gray-300 mb-6">
-            Are you sure you want to Logout ?
+          <p className="mt-[0.5rem] text-[0.9375rem] text-muted">
+            You will need your email and password to sign back in.
           </p>
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              onClick={cancelLogout}
-              className="text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
-            >
-              No
+          <div className="mt-[1.5rem] flex justify-end gap-[0.5rem]">
+            <Button variant="outline" onClick={cancelLogout}>
+              Cancel
             </Button>
-            <Button
-              variant="destructive"
-              onClick={confirmLogout}
-              className="bg-red-600 hover:bg-red-700 text-white"
-            >
-              Yes
+            <Button onClick={confirmLogout}>
+              Log Out
             </Button>
           </div>
         </div>
-      </div>        
+      </div>
     )
 }

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Button } from '../../../components/ui/button';
-import { Card, CardContent } from '../../../components/ui/card';
-import { Input } from '../../../components/ui/input';
+import { Card } from '../../../components/ui/card';
+import BlurImage from '../../../../components/common/BlurImage';
+import QuantityStepper from '../../../components/QuantityStepper';
 import { useCart } from '../../../contexts/CartContext';
-import { ShoppingCart, Plus, Minus, Users } from 'lucide-react';
+import { ShoppingCart, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 interface GroceryItem {
@@ -54,81 +55,60 @@ const GroceryItemCard: React.FC<GroceryItemCardProps> = ({ item }) => {
   };
 
   return (
-    <Card className="group hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-[0.5rem] bg-[#FFFFFF] border-0 shadow-lg overflow-hidden dark:bg-[#0F172A]">
-      <div className="relative overflow-hidden">
-        <img  loading="lazy" 
-          src={item.image} 
-          alt={item.name}
-          className="w-full h-[20rem] object-cover group-hover:scale-105 transition-transform duration-300"
-        />
-        <div className="absolute top-[1rem] right-[1rem] bg-[#16A34A] text-[#F5F7FD] px-[0.75rem] py-[0.25rem] rounded-full text-[0.875rem] font-semibold">
-          ₹{item.price.toLocaleString()}
-        </div>
-      </div>
-      
-      <CardContent className="p-[1.5rem]">
-        <h3 className="text-[1.25rem] font-bold text-[#1F2937] mb-[0.5rem] dark:text-[#F5F7FD]">{item.name}</h3>
-        <p className="text-[#4B5563] mb-[1rem] text-[0.875rem] leading-relaxed dark:text-[#9CA3AF]">{item.description}</p>
-        
-        <div className="mb-[1rem] p-[0.75rem] bg-[#ECFDF5] rounded-lg border border-[#BBF7D0] dark:bg-[#1A3C34] dark:border-[#15803D]">
-          <div className="flex items-center text-[#15803D] text-[0.875rem] dark:text-[#16A34A]">
-            <Users className="w-[1rem] h-[1rem] mr-[0.5rem]" />
-            <span className="font-medium">{item.serves}</span>
-          </div>
-        </div>
+    <Card className="flex flex-col overflow-hidden">
+      <BlurImage
+        src={item.image}
+        alt={item.name}
+        sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+        className="aspect-[4/3] bg-[#edf2f7]"
+        imgClassName="object-cover"
+      />
 
-        <div className="mb-[1rem]">
-          <label className="block text-[0.875rem] font-medium text-[#4B5563] mb-[0.5rem] dark:text-[#9CA3AF]">
-            Quantity:
-          </label>
-          <div className="flex items-center space-x-[0.75rem]">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={decrementQuantity}
-              className="h-[2rem] w-[2rem] p-0 border-[#DCE4F2] bg-[#FFFFFF] hover:bg-[#F4F6FB] hover:text-[#2A3B5B] dark:border-[#3F4856] dark:bg-[#0F172A] dark:hover:bg-[#3F4856] dark:hover:text-[#F5F7FD]"
-            >
-              <Minus className="w-[0.75rem] h-[0.75rem]" />
-            </Button>
-            <Input
-              type="number"
-              value={quantity}
-              onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-              className="w-[4rem] text-center h-[2rem] border-[#DCE4F2] bg-[#FFFFFF] text-[#1F2937] dark:border-[#3F4856] dark:bg-[#0F172A] dark:text-[#F5F7FD]"
-              min="1"
-            />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={incrementQuantity}
-              className="h-[2rem] w-[2rem] p-0 border-[#DCE4F2] bg-[#FFFFFF] hover:bg-[#F4F6FB] hover:text-[#2A3B5B] dark:border-[#3F4856] dark:bg-[#0F172A] dark:hover:bg-[#3F4856] dark:hover:text-[#F5F7FD]"
-            >
-              <Plus className="w-[0.75rem] h-[0.75rem]" />
-            </Button>
-          </div>
-          <p className="text-[0.75rem] text-[#6B7280] mt-[0.25rem] dark:text-[#9CA3AF]">
-            Total: ₹{(item.price * quantity).toLocaleString()}
+      <div className="flex flex-1 flex-col p-[1.5rem]">
+        <div className="flex items-start justify-between gap-[1rem]">
+          <h3 className="font-urbanist text-[1.25rem] font-bold leading-tight text-[#2c2c2c]">{item.name}</h3>
+          <p className="shrink-0 font-urbanist text-[1.375rem] font-bold leading-none text-[#2c2c2c]">
+            ₹{item.price.toLocaleString()}
           </p>
         </div>
-        
-        <div className="space-y-[0.5rem]">
-          <Button 
-            onClick={handleAddToCart}
-            className="w-full bg-[#16A34A] hover:bg-[#15803D] text-[#F5F7FD] py-[0.5rem] rounded-lg font-semibold transition-colors duration-300 text-[0.875rem] dark:bg-[#16A34A] dark:hover:bg-[#15803D] dark:text-[#F5F7FD]"
-          >
-            <ShoppingCart className="w-[1rem] h-[1rem] mr-[0.5rem]" />
-            Add {quantity} to Cart
-          </Button>
-          
-          <Button 
-            onClick={handleDonateNow}
-            variant="outline"
-            className="w-full border-[#16A34A] text-[#16A34A] hover:bg-[#ECFDF5] py-[0.5rem] rounded-lg font-semibold transition-colors duration-300 text-[0.875rem] dark:border-[#16A34A] dark:text-[#16A34A] dark:hover:bg-[#1A3C34]"
-          >
-            Donate Now
-          </Button>
+        {item.description && (
+          <p className="mt-[0.5rem] font-inter text-[0.875rem] leading-relaxed text-[#656565]">{item.description}</p>
+        )}
+
+        <p className="mt-[1rem] inline-flex w-fit items-center gap-[0.5rem] rounded-full bg-[#F4A261]/20 px-[0.875rem] py-[0.375rem] font-inter text-[0.875rem] font-medium text-[#7a3a12]">
+          <Users className="h-[1rem] w-[1rem]" aria-hidden="true" />
+          {item.serves}
+        </p>
+
+        <div className="mt-auto pt-[1.5rem]">
+          <div className="flex flex-wrap items-center justify-between gap-[0.75rem] border-t border-[#e0e0e0] pt-[1.25rem]">
+            <label htmlFor={`grocery-quantity-${item._id}`} className="font-inter text-[0.875rem] font-medium text-[#2c2c2c]">
+              Quantity:
+            </label>
+            <QuantityStepper
+              id={`grocery-quantity-${item._id}`}
+              label="quantity"
+              value={quantity}
+              onDecrease={decrementQuantity}
+              onIncrease={incrementQuantity}
+              onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+            />
+          </div>
+          <p className="mt-[0.5rem] text-right font-inter text-[0.875rem] text-[#656565]">
+            Total: <span className="font-semibold text-[#2c2c2c]">₹{(item.price * quantity).toLocaleString()}</span>
+          </p>
+
+          <div className="mt-[1rem] grid gap-[0.625rem]">
+            <Button onClick={handleAddToCart} className="w-full">
+              <ShoppingCart aria-hidden="true" />
+              Add {quantity} to Cart
+            </Button>
+            <Button onClick={handleDonateNow} variant="outline" className="w-full">
+              Donate Now
+            </Button>
+          </div>
         </div>
-      </CardContent>
+      </div>
     </Card>
   );
 };

@@ -1,26 +1,44 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../TSX-src/components/ui/card';
-import { Book, Briefcase, Eye, Gift, Grid2X2 } from 'lucide-react';
+import { Briefcase, ChevronRight, Eye, Gift, Newspaper, ShoppingBasket, X } from 'lucide-react';
 import { useBlogsAdmin } from '../../contexts/BlogAdminContext';
 import { useKitsAdmin } from '../../contexts/KitAdminContext';
 import { useGroceryItemsAdmin } from '../../contexts/GroceryItemAdminContext';
 import { useJobAdminContext } from '../../contexts/JobContextAdmin';
 import { useAdminUpdates } from '../../contexts/UpdatesAdminContext';
+import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import { Button } from '../../TSX-src/components/ui/button';
 import dayjs from 'dayjs';
-import { ThreeDot } from 'react-loading-indicators';
+import Loader from '../../components/common/Loader';
 import toast from 'react-hot-toast';
 import axiosInstance from '../../api/axiosInstance';
+import { useNavigate } from 'react-router-dom';
+
+const statusChipStyles = {
+  succeeded: 'bg-[#E7F5EC] text-[#1F6B43]',
+  pending: 'bg-[#FEF3C7] text-[#92400E]',
+  failed: 'bg-[#FEE4E2] text-[#B42318]',
+  refunded: 'bg-[#F1EBFA] text-[#5B3A8E]',
+};
+
+const activityStyles = {
+  blog: { icon: Newspaper, tint: 'bg-[#E7EEF3] text-primary-blue' },
+  job: { icon: Briefcase, tint: 'bg-[#E7EEF3] text-primary-blue' },
+  kit: { icon: Gift, tint: 'bg-cream text-secondary-deep' },
+  grocery: { icon: ShoppingBasket, tint: 'bg-cream text-secondary-deep' },
+};
 
 const DashboardOverview = () => {
   const { publishedBlogsCount } = useBlogsAdmin();
   const { activeGroceryItemsCount } = useGroceryItemsAdmin();
   const { activeJobsCount } = useJobAdminContext();
   const {activeKitsCount} = useKitsAdmin();
+  const { adminInfo } = useAdminAuth();
   const { recentActivity, loadMore, isLoading, hasMore, recentDonations, loadMoreDonations, isDonationLoading, hasMoreDonations, updateDonationInList } = useAdminUpdates();
   const [selectedDonation, setSelectedDonation] = useState(null);
   const [isRefunding, setIsRefunding] = useState(false);
   const [showRefundDialog, setShowRefundDialog] = useState(false);
+  const navigate = useNavigate();
 
   const handleViewDonation = (donation) => setSelectedDonation(donation);
   const closeDialog = () => setSelectedDonation(null);
@@ -75,393 +93,353 @@ const DashboardOverview = () => {
   };
 
   const stats = [
-    {
-      title: 'Published Blogs',
-      value: publishedBlogsCount,
-      change: '+3 this month',
-      icon: Book,
-      color: 'bg-[#3B82F6]'
-    },
-    {
-      title: 'Active Jobs',
-      value: activeJobsCount,
-      change: '+2 new openings',
-      icon: Briefcase,
-      color: 'bg-[#16A34A]'
-    },
-    {
-      title: 'Active Kits',
-      value: activeKitsCount,
-      change: 'Updated prices',
-      icon: Gift,
-      color: 'bg-[#F97316]'
-    },
-    {
-      title: 'Active Groceries',
-      value: activeGroceryItemsCount,
-      change: 'Updated prices',
-      icon: Grid2X2,
-      color: 'bg-[#8B5CF6]'
-    }
+    { title: 'Published Blogs', value: publishedBlogsCount },
+    { title: 'Active Jobs', value: activeJobsCount },
+    { title: 'Active Kits', value: activeKitsCount },
+    { title: 'Active Grocery Items', value: activeGroceryItemsCount },
   ];
 
+  const firstName = (adminInfo?.name || '').split(' ')[0];
+  const donorName = (donation) =>
+    [donation.donorInfo?.firstName, donation.donorInfo?.lastName].filter(Boolean).join(' ') || 'Donor';
+  const formatStatus = (status) => status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unknown';
+
   return (
-    <div className="space-y-[1.5rem]">
+    <div className="flex flex-col gap-[1.5rem]">
       {showRefundDialog && selectedDonation && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md shadow-lg">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Confirm Refund
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#001b2c]/60 px-[1rem]">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="refund-title" className="w-full max-w-[26rem] rounded-[24px] bg-white p-[1.75rem] shadow-[0_24px_60px_rgba(0,27,44,0.25)]">
+            <h3 id="refund-title" className="font-urbanist text-[1.375rem] font-bold text-neutral-foreground">
+              Refund ₹{Number(selectedDonation.amount).toLocaleString('en-IN')} to {donorName(selectedDonation)}?
             </h3>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
-              Are you sure you want to refund this donation? This action cannot be undone.
+            <p className="mt-[0.5rem] text-[0.9375rem] text-muted">
+              The money goes back to the donor through Stripe. This cannot be undone.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="mt-[1.5rem] flex justify-end gap-[0.5rem]">
               <Button
                 variant="outline"
                 onClick={cancelRefund}
                 disabled={isRefunding}
-                className="text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
               >
-                No
+                Cancel
               </Button>
               <Button
                 variant="destructive"
                 onClick={confirmRefund}
                 disabled={isRefunding}
-                className="bg-red-600 hover:bg-red-700 text-white"
               >
-                {isRefunding ? 'Processing...' : 'Yes, Refund'}
+                {isRefunding ? 'Refunding...' : 'Refund Donation'}
               </Button>
             </div>
           </div>
         </div>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-[1.5rem]">
-        {stats.map((stat, index) => {
-          const Icon = stat.icon;
-          return (
-            <Card
-              key={index}
-              className="bg-[#FFFBEB] dark:bg-[#0F172A] border border-[#E5E7EB] dark:border-[#1F2937] rounded-[1rem] shadow-sm hover:shadow-md transition-shadow"
-            >
-              <CardContent className="p-[1.5rem]">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[0.875rem] font-medium text-[#4B5563] dark:text-[#9CA3AF]">
-                      {stat.title}
-                    </p>
-                    <p className="text-[1.875rem] font-bold text-[#111827] dark:text-[#F5F7FD]">
-                      {stat.value != -1 ? stat.value : <div> <ThreeDot color="#fa7000" size="small" text="" textColor="" />  </div>}
-                    </p>
-                  </div>
 
-                  <div
-                    className={`w-[3rem] h-[3rem] ${stat.color} rounded-[0.75rem] flex items-center justify-center`}
-                  >
-                    <Icon className="w-[1.5rem] h-[1.5rem] text-white" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+      <section className="relative overflow-hidden rounded-[40px] bg-[#001b2c] text-white">
+        <img
+          src="/assets/Home Hero Image.png"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-[60%_30%] opacity-70"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#001b2c]/90 via-[#001b2c]/50 to-[#001b2c]/0" />
+        <div className="relative flex min-h-[24rem] flex-col justify-between gap-[2.5rem] p-[1.5rem] sm:p-[2.5rem] lg:min-h-[26rem]">
+          <div className="max-w-[32rem]">
+            <h1 className="font-urbanist text-[2.25rem] font-bold leading-[1.1] sm:text-[3rem]">
+              Hare Krishna{firstName ? `, ${firstName}` : ''}
+            </h1>
+            <p className="mt-[0.75rem] max-w-[26rem] text-[1rem] font-[350] leading-relaxed text-white/90 sm:text-[1.125rem]">
+              Here is what donors can find on the site today, and who has given recently.
+            </p>
+          </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[1.5rem]">
-        <Card className="bg-[#FFFBEB] dark:bg-[#0F172A] shadow-md rounded-[1rem]">
-          <CardHeader>
-            <CardTitle className="text-[#1E293B] dark:text-[#F5F7FD] text-[1.125rem] font-semibold">
-              Recent Activity
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-[0.75rem] overflow-y-auto max-h-[calc(100vh-410px)] pr-[0.25rem]">  
-              {recentActivity.map((activity, index) => (
-                <div
-                  key={`${activity._id}-${index}`}
-                  className="flex items-center space-x-[0.75rem] p-[0.75rem] bg-[#FFF] dark:bg-[#1F2937] rounded-[0.75rem] border border-[#F3F4F6] dark:border-[#374151] shadow-sm hover:shadow-md hover:scale-[1.01] transition-all duration-300 ease-in-out"
-                >
-                  <div
-                    className={`w-[0.5rem] h-[0.5rem] rounded-full ${
-                      activity.type === 'blog' ? 'bg-[#3B82F6]' :
-                      activity.type === 'job' ? 'bg-[#16A34A]' :
-                      activity.type === 'kit' ? 'bg-[#F97316]' :
-                      'bg-[#8B5CF6]'
-                    }`}
-                  />
-                  <div className="flex-1">
-                    <p className="text-[0.875rem] font-medium text-[#1E293B] dark:text-[#F5F7FD] line-clamp-1">
-                      {activity.action}
-                    </p>
-                    <p className="text-[0.75rem] text-[#6B7280] dark:text-[#9CA3AF]">
-                      {activity.time}
-                    </p>
-                  </div>
+          <div className="w-full max-w-[44rem] rounded-[32px] bg-[#edf2f7cc] p-[1rem] text-neutral-foreground shadow-[0px_4px_12px_rgba(0,0,0,0.25)] backdrop-blur-md sm:p-[1.25rem]">
+            <div className="inline-flex items-center gap-[0.625rem] rounded-[24px] bg-gradient-to-r from-[#e8e8e8] to-white px-[1rem] py-[0.625rem] shadow-custom-numKeys">
+              <img src="/assets/img_shines.png" alt="" className="h-[1rem] w-[1rem]" />
+              <span className="text-[0.875rem] font-semibold text-black">Live on the donor site</span>
+            </div>
+            <dl className="mt-[1.25rem] grid grid-cols-2 gap-x-[1.5rem] gap-y-[1.25rem] px-[0.5rem] pb-[0.25rem] sm:grid-cols-4">
+              {stats.map((stat) => (
+                <div key={stat.title} className="flex flex-col-reverse justify-end">
+                  <dt className="mt-[0.375rem] text-[0.875rem] font-semibold leading-snug text-[#3f3f40]">
+                    {stat.title}
+                  </dt>
+                  <dd className="flex h-[2.5rem] items-end font-urbanist text-[2.25rem] font-bold leading-none text-[#2c2c2c]">
+                    {stat.value != -1 ? stat.value : (
+                      <>
+                        <span aria-hidden="true" className="h-[2rem] w-[2.25rem] animate-pulse rounded-[10px] bg-[#cfd5dc]" />
+                        <span className="sr-only">Loading</span>
+                      </>
+                    )}
+                  </dd>
                 </div>
               ))}
-              {hasMore && (
-                <div className="pt-[0.5rem]">
-                  <button
-                    className="w-full flex justify-center"
-                    onClick={loadMore}
-                    disabled={isLoading}
-                  >
-                    <p
-                      className={`px-5 py-3 rounded-full text-white text-sm font-medium shadow-md transition-colors ${
-                        isLoading
-                          ? 'bg-[#FF7849]/50 cursor-not-allowed'
-                          : 'bg-[#FF7849] hover:bg-[#FB6A3A]'
-                      }`}
-                    >
-                      {isLoading ? 'Loading...' : 'Load More'}
-                    </p>
-                  </button>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+            </dl>
+          </div>
+        </div>
+      </section>
 
-        <Card className="bg-[#FFFBEB] dark:bg-[#0F172A] shadow-md rounded-[1rem]">
-          <CardHeader>
-            <CardTitle className="text-[#1E293B] dark:text-[#F5F7FD] text-[1.125rem] font-semibold">
-              Received Donations
-            </CardTitle>
+      <div className="grid grid-cols-1 gap-[1.5rem] lg:grid-cols-12">
+        <Card className="lg:col-span-7">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-[0.5rem]">
+            <CardTitle>Received Donations</CardTitle>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/?section=insights')} className="-mr-[0.5rem]">
+              See All
+              <ChevronRight />
+            </Button>
           </CardHeader>
           <CardContent>
-            <div className="space-y-[0.75rem] overflow-y-auto max-h-[calc(100vh-410px)] pr-[0.25rem]">
+            {!recentDonations.length && isDonationLoading && (
+              <Loader size="inline" label="Loading donations" />
+            )}
+            {!recentDonations.length && !isDonationLoading && (
+              <p className="py-[2rem] text-center text-[0.9375rem] text-muted">
+                No donations yet. Each one shows up here as soon as a donor gives.
+              </p>
+            )}
+            <ul className="divide-y divide-[#F1ECE4]">
               {recentDonations.map((donation, index) => (
-                <div
+                <li
                   key={`${donation._id}-${index}`}
-                  className="flex items-center space-x-[0.75rem] p-[0.75rem] bg-[#FFF] dark:bg-[#1F2937] rounded-[0.75rem] border border-[#F3F4F6] dark:border-[#374151] shadow-sm hover:shadow-md hover:scale-[1.01] transition-all duration-300 ease-in-out"
+                  className="flex items-center gap-[0.875rem] py-[0.875rem]"
                 >
-                  <div
-                    className={`w-[0.5rem] h-[0.5rem] rounded-full ${
-                      donation.status === 'refunded'
-                        ? 'bg-[#A855F7]'
-                        : donation.status === 'succeeded'
-                        ? 'bg-[#22C55E]'
-                        : donation.status === 'failed'
-                        ? 'bg-[#EF4444]'
-                        : 'bg-[#F97316]'
-                    }`}
-                  />
-                  <div className="flex-1">
-                    <p className="text-[0.875rem] font-medium text-[#1E293B] dark:text-[#F5F7FD] line-clamp-1">
-                      {(donation.donorInfo && donation.donorInfo.firstName) || 'Donor'} {donation.action}
-                    </p>
-                    <p className="text-[0.75rem] text-[#6B7280] dark:text-[#9CA3AF]">
-                      ₹{donation.amount} • {donation.time}
-                    </p>
+                  <div className="hidden h-[2.75rem] w-[2.75rem] shrink-0 items-center justify-center rounded-full bg-cream font-urbanist text-[1.125rem] font-bold text-primary-blue sm:flex">
+                    {donorName(donation).charAt(0).toUpperCase()}
                   </div>
-                  <Button size="sm" variant="outline" onClick={() => handleViewDonation(donation)}>
-                    <Eye className="w-4 h-4" />
-                  </Button>
-                </div>
-              ))}
-              {hasMoreDonations && (
-                <div className="pt-[0.5rem]">
-                  <button
-                    className="w-full flex justify-center"
-                    onClick={loadMoreDonations}
-                    disabled={isDonationLoading}
-                  >
-                    <p
-                      className={`px-5 py-3 rounded-full text-white text-sm font-medium shadow-md transition-colors ${
-                        isDonationLoading
-                          ? 'bg-[#FF7849]/50 cursor-not-allowed'
-                          : 'bg-[#FF7849] hover:bg-[#FB6A3A]'
-                      }`}
-                    >
-                      {isDonationLoading ? 'Loading...' : 'Load More'}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-[0.5rem] gap-y-[0.25rem]">
+                      <p className="truncate text-[0.9375rem] font-semibold text-neutral-foreground">
+                        {donorName(donation)}
+                      </p>
+                      {donation.status !== 'succeeded' && (
+                        <span className={`rounded-full px-[0.5rem] py-[0.125rem] text-[0.75rem] font-semibold ${statusChipStyles[donation.status] || statusChipStyles.refunded}`}>
+                          {formatStatus(donation.status)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="line-clamp-2 text-[0.8125rem] leading-snug text-muted sm:line-clamp-1">{donation.action}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="font-urbanist text-[1.125rem] font-bold leading-tight text-neutral-foreground">
+                      ₹{Number(donation.amount).toLocaleString('en-IN')}
                     </p>
-                  </button>
-                </div>
-              )}
-            </div>
+                    <p className="text-[0.75rem] text-muted">{donation.time}</p>
+                  </div>
+                  <Button
+                    size="icon"
+                    variant="outline"
+                    onClick={() => handleViewDonation(donation)}
+                    aria-label={`View donation from ${donorName(donation)}`}
+                  >
+                    <Eye />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            {hasMoreDonations && recentDonations.length > 0 && (
+              <div className="flex justify-center pt-[1rem]">
+                <Button
+                  variant="outline"
+                  onClick={loadMoreDonations}
+                  disabled={isDonationLoading}
+                >
+                  {isDonationLoading ? 'Loading...' : 'Load More'}
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
-        
+
+        <Card className="lg:col-span-5">
+          <CardHeader className="pb-[0.5rem]">
+            <CardTitle>Recent Activity</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {!recentActivity.length && isLoading && (
+              <Loader size="inline" label="Loading activity" />
+            )}
+            {!recentActivity.length && !isLoading && (
+              <p className="py-[2rem] text-center text-[0.9375rem] text-muted">
+                Nothing has changed yet. Edits to blogs, jobs, kits and grocery items appear here.
+              </p>
+            )}
+            <ol className="space-y-[0.125rem]">
+              {recentActivity.map((activity, index) => {
+                const { icon: Icon, tint } = activityStyles[activity.type] || activityStyles.grocery;
+                return (
+                  <li
+                    key={`${activity._id}-${index}`}
+                    className="flex items-start gap-[0.875rem] py-[0.625rem]"
+                  >
+                    <div className={`flex h-[2.25rem] w-[2.25rem] shrink-0 items-center justify-center rounded-full ${tint}`}>
+                      <Icon className="h-[1rem] w-[1rem]" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0 flex-1 pt-[0.125rem]">
+                      <p className="line-clamp-2 text-[0.875rem] font-medium leading-snug text-neutral-foreground">
+                        {activity.action}
+                      </p>
+                      <p className="mt-[0.125rem] text-[0.75rem] text-muted">
+                        {activity.time}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            {hasMore && recentActivity.length > 0 && (
+              <div className="flex justify-center pt-[1rem]">
+                <Button
+                  variant="outline"
+                  onClick={loadMore}
+                  disabled={isLoading}
+                >
+                  {isLoading ? 'Loading...' : 'Load More'}
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {selectedDonation && (
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-40 transition-all"
+            className="fixed inset-0 z-40 flex items-center justify-center bg-[#001b2c]/60 px-[1rem] backdrop-blur-sm"
             onClick={closeDialog}
             role="dialog"
             aria-modal="true"
+            aria-labelledby="donation-title"
             tabIndex={-1}
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9] dark:from-[#1e293b] dark:to-[#0f172a] rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 animate-fade-in"
+              className="relative max-h-[90vh] w-full max-w-[40rem] overflow-y-auto rounded-[28px] bg-neutral-background p-[1.25rem] shadow-[0_24px_60px_rgba(0,27,44,0.3)] sm:p-[1.75rem]"
             >
-              <button
+              <Button
+                variant="outline"
+                size="icon"
                 onClick={closeDialog}
-                className="absolute top-4 right-4 p-1 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                className="absolute right-[1rem] top-[1rem]"
                 aria-label="Close dialog"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+                <X />
+              </Button>
 
-              <div className="mb-6">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="p-2 rounded-lg bg-yellow-100 dark:bg-yellow-900/50 text-yellow-600 dark:text-yellow-300">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <h2 className="text-2xl font-bold text-gray-800 dark:text-white">
-                    Donation Details
-                  </h2>
-                </div>
-                <div className="h-1 w-20 bg-yellow-400 rounded-full"></div>
+              <div className="mb-[1.25rem] pr-[3rem]">
+                <p className="font-urbanist text-[2.25rem] font-bold leading-none text-neutral-foreground">
+                  ₹{Number(selectedDonation.amount).toLocaleString('en-IN')}
+                </p>
+                <h2 id="donation-title" className="mt-[0.5rem] text-[1rem] font-semibold text-neutral-foreground">
+                  Donation from {donorName(selectedDonation)}
+                </h2>
+                <p className="mt-[0.25rem] text-[0.875rem] text-muted">
+                  {dayjs(selectedDonation.donatedAt).format('MMMM D, YYYY h:mm A')}
+                </p>
               </div>
 
-              <div className="space-y-6">
-                <section className="bg-white dark:bg-gray-800 p-5 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="p-1.5 rounded-md bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
+              <div className="space-y-[1rem]">
+                <section className="rounded-[20px] bg-white p-[1.25rem] shadow-custom-mission-vision">
+                  <h3 className="mb-[1rem] font-urbanist text-[1.125rem] font-bold text-neutral-foreground">Donor</h3>
+                  <dl className="grid grid-cols-1 gap-[1rem] text-[0.875rem] md:grid-cols-2">
+                    <div>
+                      <dt className="text-[0.8125rem] text-muted">Name</dt>
+                      <dd className="mt-[0.125rem] font-medium text-neutral-foreground">{selectedDonation.donorInfo.firstName} {selectedDonation.donorInfo.lastName}</dd>
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200">Donor Information</h3>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[0.8rem] leading-">
-                    <div className="space-y-1">
-                      <p className="text-gray-500 dark:text-gray-400 font-medium">Name</p>
-                      <p className="text-gray-800 dark:text-gray-100">{selectedDonation.donorInfo.firstName} {selectedDonation.donorInfo.lastName}</p>
+                    <div>
+                      <dt className="text-[0.8125rem] text-muted">Email</dt>
+                      <dd className="mt-[0.125rem] break-all font-medium text-neutral-foreground">{selectedDonation.donorInfo.email}</dd>
                     </div>
-                    <div className="space-y-1">
-                      <p className="text-gray-500 dark:text-gray-400 font-medium">Email</p>
-                      <p className="text-gray-800 dark:text-gray-100">{selectedDonation.donorInfo.email}</p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-gray-500 dark:text-gray-400 font-medium">Phone</p>
-                      <p className="text-gray-800 dark:text-gray-100">{selectedDonation.donorInfo.phone}</p>
+                    <div>
+                      <dt className="text-[0.8125rem] text-muted">Phone</dt>
+                      <dd className="mt-[0.125rem] font-medium text-neutral-foreground">{selectedDonation.donorInfo.phone}</dd>
                     </div>
                     {selectedDonation.donorInfo.address && (
-                      <div className="md:col-span-2 space-y-1">
-                        <p className="text-gray-500 dark:text-gray-400 font-medium">Address</p>
-                        <p className="text-gray-800 dark:text-gray-100">
+                      <div className="md:col-span-2">
+                        <dt className="text-[0.8125rem] text-muted">Address</dt>
+                        <dd className="mt-[0.125rem] font-medium text-neutral-foreground">
                           {selectedDonation.donorInfo.address}, {selectedDonation.donorInfo.city}, {selectedDonation.donorInfo.state} - {selectedDonation.donorInfo.pincode}
-                        </p>
+                        </dd>
                       </div>
                     )}
-                  </div>
+                  </dl>
                 </section>
 
-                <section className="bg-white dark:bg-gray-800 p-5 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="p-1.5 rounded-md bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-300">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v13m-8-8v8m16-8v8M7 11h10a2 2 0 012 2v4a2 2 0 01-2 2H7a2 2 0 01-2-2v-4a2 2 0 012-2z" />
-                      </svg>
+                <section className="rounded-[20px] bg-white p-[1.25rem] shadow-custom-mission-vision">
+                  <h3 className="mb-[1rem] font-urbanist text-[1.125rem] font-bold text-neutral-foreground">Donation</h3>
+                  <dl className="space-y-[0.75rem] text-[0.875rem]">
+                    <div className="flex items-center justify-between gap-[1rem]">
+                      <dt className="text-muted">Status</dt>
+                      <dd>
+                        <span className={`rounded-full px-[0.75rem] py-[0.25rem] text-[0.75rem] font-semibold ${statusChipStyles[selectedDonation.status] || statusChipStyles.refunded}`}>
+                          {formatStatus(selectedDonation.status)}
+                        </span>
+                      </dd>
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200">Donation Details</h3>
-                  </div>
-                  
-                  <div className="space-y-4 text-[0.8rem] leading-3">
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-500 dark:text-gray-400 font-medium">Status</span>
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                          selectedDonation.status === 'succeeded'
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300'
-                            : selectedDonation.status === 'pending'
-                            ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300'
-                            : selectedDonation.status === 'failed'
-                            ? 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300'
-                            : 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300'
-                        }`}
-                      >
-                        {selectedDonation.status
-                          ? selectedDonation.status.charAt(0).toUpperCase() + selectedDonation.status.slice(1)
-                          : 'Unknown'}
-                      </span>
+                    <div className="flex items-center justify-between gap-[1rem]">
+                      <dt className="text-muted">Type</dt>
+                      <dd>
+                        <span className={`rounded-full px-[0.75rem] py-[0.25rem] text-[0.75rem] font-semibold ${
+                          selectedDonation.donationType === 'amount'
+                            ? 'bg-cream text-secondary-deep'
+                            : 'bg-[#E7EEF3] text-primary-blue'
+                        }`}>
+                          {selectedDonation.donationType.charAt(0).toUpperCase() + selectedDonation.donationType.slice(1)}
+                        </span>
+                      </dd>
                     </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-500 dark:text-gray-400 font-medium">Type</span>
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                        selectedDonation.donationType === 'amount' 
-                          ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300' 
-                          : 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300'
-                      }`}>
-                        {selectedDonation.donationType.charAt(0).toUpperCase() + selectedDonation.donationType.slice(1)}
-                      </span>
-                    </div>
-                    
+
                     {selectedDonation.donationType === 'amount' && (
-                      <div className="flex justify-between">
-                        <span className="text-gray-500 dark:text-gray-400 font-medium">Purpose</span>
-                        <span className="text-gray-800 dark:text-gray-100">{selectedDonation.donatedFor}</span>
+                      <div className="flex justify-between gap-[1rem]">
+                        <dt className="text-muted">Purpose</dt>
+                        <dd className="text-right font-medium text-neutral-foreground">{selectedDonation.donatedFor}</dd>
                       </div>
                     )}
-                    
+
                     {selectedDonation.donationType === 'items' && (
                       <div>
-                        <p className="text-gray-500 dark:text-gray-400 font-medium mb-2">Items Donated</p>
-                        <div className="bg-gray-50 dark:bg-gray-700/50 p-3 rounded-lg border border-gray-100 dark:border-gray-700">
-                          <ul className="space-y-2">
+                        <dt className="mb-[0.5rem] text-muted">Items Donated</dt>
+                        <dd className="rounded-[14px] bg-neutral-background p-[0.875rem]">
+                          <ul className="space-y-[0.5rem]">
                             {selectedDonation.items.map((item, idx) => (
-                              <li key={idx} className="flex justify-between">
-                                <span className="text-gray-800 dark:text-gray-200">{item.itemName}</span>
-                                <span className="text-gray-600 dark:text-gray-300">{item.quantity} × ₹{item.price}</span>
+                              <li key={idx} className="flex justify-between gap-[1rem]">
+                                <span className="text-neutral-foreground">{item.itemName}</span>
+                                <span className="text-muted">{item.quantity} × ₹{Number(item.price).toLocaleString('en-IN')}</span>
                               </li>
                             ))}
                           </ul>
-                        </div>
+                        </dd>
                       </div>
                     )}
-                    
-                    <div className="flex justify-between">
-                      <span className="text-gray-500 dark:text-gray-400 font-medium">Total Amount</span>
-                      <span className="text-gray-800 dark:text-gray-100 font-semibold">₹{selectedDonation.amount}</span>
+
+                    <div className="flex justify-between gap-[1rem] border-t border-[#F1ECE4] pt-[0.75rem]">
+                      <dt className="font-medium text-neutral-foreground">Total Amount</dt>
+                      <dd className="font-urbanist text-[1.125rem] font-bold text-neutral-foreground">₹{Number(selectedDonation.amount).toLocaleString('en-IN')}</dd>
                     </div>
-                    
-                    <div className="flex justify-between">
-                      <span className="text-gray-500 dark:text-gray-400 font-medium">Donation Date</span>
-                      <span className="text-gray-800 dark:text-gray-100">{dayjs(selectedDonation.donatedAt).format('MMMM D, YYYY h:mm A')}</span>
-                    </div>
-                  </div>
+                  </dl>
                 </section>
 
-                <section className="bg-white dark:bg-gray-800 p-5 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="p-1.5 rounded-md bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-300">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                      </svg>
+                <section className="rounded-[20px] bg-white p-[1.25rem] shadow-custom-mission-vision">
+                  <h3 className="mb-[1rem] font-urbanist text-[1.125rem] font-bold text-neutral-foreground">Payment</h3>
+                  <dl className="grid grid-cols-1 gap-[1rem] text-[0.8125rem] md:grid-cols-2">
+                    <div>
+                      <dt className="text-muted">Provider</dt>
+                      <dd className="mt-[0.125rem] font-medium capitalize text-neutral-foreground">{selectedDonation.paymentProvider || 'stripe'}</dd>
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200">Payment Details</h3>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[0.75rem]">
-                    <div className="space-y-1">
-                      <p className="text-gray-500 dark:text-gray-400 font-medium">Provider</p>
-                      <p className="text-gray-800 dark:text-gray-100">{selectedDonation.paymentProvider || 'stripe'}</p>
+                    <div>
+                      <dt className="text-muted">Session ID</dt>
+                      <dd className="mt-[0.125rem] break-all font-medium text-neutral-foreground">{selectedDonation.stripeCheckoutSessionId || 'N/A'}</dd>
                     </div>
-                    <div className="space-y-1">
-                      <p className="text-gray-500 dark:text-gray-400 font-medium">Session ID</p>
-                      <p className="text-gray-800 dark:text-gray-100 break-all">{selectedDonation.stripeCheckoutSessionId || 'N/A'}</p>
+                    <div>
+                      <dt className="text-muted">Payment Intent ID</dt>
+                      <dd className="mt-[0.125rem] break-all font-medium text-neutral-foreground">{selectedDonation.stripePaymentIntentId || 'N/A'}</dd>
                     </div>
-                    <div className="space-y-1">
-                      <p className="text-gray-500 dark:text-gray-400 font-medium">Payment Intent ID</p>
-                      <p className="text-gray-800 dark:text-gray-100 break-all">{selectedDonation.stripePaymentIntentId || 'N/A'}</p>
-                    </div>
-                  </div>
+                  </dl>
 
                   {selectedDonation.refundHistory && selectedDonation.refundHistory.length > 0 && (
-                    <div className="mt-4 border-t border-gray-200 dark:border-gray-700 pt-4 text-[0.75rem]">
-                      <p className="text-gray-500 dark:text-gray-400 font-medium mb-2">Refunds</p>
+                    <div className="mt-[1rem] border-t border-[#F1ECE4] pt-[1rem] text-[0.8125rem]">
+                      <p className="mb-[0.5rem] text-muted">Refunds</p>
                       {selectedDonation.refundHistory.map((refund, idx) => (
-                        <div key={idx} className="flex justify-between mb-1">
-                          <span className="text-gray-800 dark:text-gray-100 break-all">{refund.refundId}</span>
-                          <span className="text-gray-600 dark:text-gray-300">
-                            {dayjs(refund.refundedAt).format('MMM D, YYYY h:mm A')} • {refund.refundedBy}
+                        <div key={idx} className="mb-[0.25rem] flex flex-wrap justify-between gap-x-[1rem]">
+                          <span className="break-all font-medium text-neutral-foreground">{refund.refundId}</span>
+                          <span className="text-muted">
+                            {dayjs(refund.refundedAt).format('MMM D, YYYY h:mm A')}, by {refund.refundedBy}
                           </span>
                         </div>
                       ))}
@@ -470,9 +448,9 @@ const DashboardOverview = () => {
 
                   {selectedDonation.status === 'succeeded' &&
                     (!selectedDonation.refundHistory || selectedDonation.refundHistory.length === 0) && (
-                      <div className="mt-6 flex justify-end">
+                      <div className="mt-[1.5rem] flex justify-end">
                         <Button
-                          variant="destructive"
+                          variant="danger"
                           disabled={isRefunding}
                           onClick={openRefundDialog}
                         >

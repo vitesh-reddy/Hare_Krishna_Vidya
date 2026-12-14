@@ -10,6 +10,9 @@ export const GroceryItemAdminProvider = ({ children }) => {
   const [groceryItems, setGroceryItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [activeGroceryItemsCount, setActiveGroceryItemsCount] = useState(-1);
+  const [savingGroceryItem, setSavingGroceryItem] = useState(false);
+  const [deletingGroceryItemId, setDeletingGroceryItemId] = useState(null);
+  const [togglingGroceryItemIds, setTogglingGroceryItemIds] = useState([]);
 
   const fetchGroceryItems = useCallback(async () => {
     setLoading(true);
@@ -24,15 +27,12 @@ export const GroceryItemAdminProvider = ({ children }) => {
   }, []);
 
   const fetchActiveGroceryItemsCount = useCallback(async () => {
-    setLoading(true);
     try {
       const response = await axiosInstance.get('/grocery-items/active-count');
       setActiveGroceryItemsCount(response.data.count);
     } catch (error) {
       console.log(error);
       toast.error('Failed to fetch active grocery items count.');
-    } finally {
-      setLoading(false);
     }
   }, []);
 
@@ -41,7 +41,7 @@ export const GroceryItemAdminProvider = ({ children }) => {
   }, [fetchActiveGroceryItemsCount]);
 
   const createGroceryItem = async (data, imageFile) => {
-    setLoading(true);
+    setSavingGroceryItem(true);
     try {
       let imageUrl = data.image;
 
@@ -62,12 +62,12 @@ export const GroceryItemAdminProvider = ({ children }) => {
       toast.error('Failed to create grocery item.');
       throw error;
     } finally {
-      setLoading(false);
+      setSavingGroceryItem(false);
     }
   };
 
   const updateGroceryItem = async (id, data, imageFile) => {
-    setLoading(true);
+    setSavingGroceryItem(true);
     try {
       let imageUrl = data.image;
 
@@ -92,12 +92,12 @@ export const GroceryItemAdminProvider = ({ children }) => {
       toast.error('Failed to update grocery item.');
       throw error;
     } finally {
-      setLoading(false);
+      setSavingGroceryItem(false);
     }
   };
 
   const deleteGroceryItem = async (id) => {
-    setLoading(true);
+    setDeletingGroceryItemId(id);
     try {
       await axiosInstance.delete(`/grocery-items/${id}`);
       setGroceryItems((prevItems) => prevItems.filter((item) => item._id !== id));
@@ -105,12 +105,12 @@ export const GroceryItemAdminProvider = ({ children }) => {
     } catch (error) {
       toast.error('Failed to delete grocery item.');
     } finally {
-      setLoading(false);
+      setDeletingGroceryItemId(null);
     }
   };
 
   const toggleGroceryActiveStatus = async (id) => {
-    setLoading(true);
+    setTogglingGroceryItemIds((prevIds) => [...prevIds, id]);
     try {
       const response = await axiosInstance.patch(`/grocery-items/${id}/active`);
       const updatedItem = response.data.item;
@@ -124,7 +124,7 @@ export const GroceryItemAdminProvider = ({ children }) => {
     } catch (error) {
       toast.error('Failed to update grocery item status.');
     } finally {
-      setLoading(false);
+      setTogglingGroceryItemIds((prevIds) => prevIds.filter((itemId) => itemId !== id));
     }
   };
 
@@ -139,6 +139,9 @@ export const GroceryItemAdminProvider = ({ children }) => {
         deleteGroceryItem,
         toggleGroceryActiveStatus,
         loading,
+        savingGroceryItem,
+        deletingGroceryItemId,
+        togglingGroceryItemIds,
       }}
     >
       {children}

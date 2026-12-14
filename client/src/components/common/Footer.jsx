@@ -8,7 +8,10 @@ const Footer = () => {
         
         <div className="hidden sm:block space-y-[0.25rem] w-[50%] sm:pr-[2rem] lg:pr-[4.5rem]">
           <img  loading="lazy" 
-            src="/assets/img_hkmi_1.png" 
+            decoding="async"
+            width={320}
+            height={203}
+            src="/assets/optimized/img-hkmi-1.webp" 
             alt="HKMI Logo" 
             className="sm:w-[5rem] md:w-[7rem] lg:w-[9rem]"
           />

@@ -1,6 +1,6 @@
 Client
 
-This is the user-facing frontend for the Hare Krishna Vidya project, a platform enabling donors, campaigners, and job seekers to interact with the NGO and support its mission.
+This is the user-facing frontend for the Hare Krishna Vidya project, a platform enabling donors and job seekers to interact with the NGO and support its mission.
 
 ---
 
@@ -8,7 +8,6 @@ This is the user-facing frontend for the Hare Krishna Vidya project, a platform 
 
 - Donate money (Annadaan, Vidyadaan, Sponsor a Child)
 - Donate items (Donation Kits, Groceries)
-- Create and view fundraising campaigns
 - Paginated blog and updates section
 - Paginated careers/jobs section
 - Transparent donation progress and impact

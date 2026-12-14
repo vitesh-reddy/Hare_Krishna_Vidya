@@ -1,4 +1,5 @@
 import React from 'react';
+import BlurImage from '@/components/common/BlurImage';
 
 const FounderSection = () => {
   return (
@@ -9,9 +10,11 @@ const FounderSection = () => {
             <p className='font-urbanist font-bold text-[#F47514] text-[1.35rem]'>AC Bhaktivedanta Swami Prabhupada</p>
             <p className='font-outfit font-medium text-black/70 text-[1.125rem] w-[80%] md:w-[60%] '>Founder-Acharya of the worldwide Hare Krishna Movement</p>
         </div>
-        <img  loading="lazy" className='md:w-[54vw] px-[2rem] md:px-0' src='/assets/founder_img2.jpg' alt="Founder Img" />
+        <div className='md:w-[54vw] px-[2rem] md:px-0'>
+          <BlurImage className='w-full' src='/assets/founder_img2.jpg' alt="Founder Img" />
+        </div>
 
-        <div className='md:absolute px-[2rem] md:px-0 top-[2.5rem] left-[4rem] 2xl:-left-[10rem]'>
+        <div className='md:absolute px-[2rem] md:px-0 top-[2.5rem] left-[4rem]'>
           <p className='font-inter text-[#EDF2F7] text-[0.75rem] md:text-[0.8rem] lg:text-[1rem] bg-[#E76F51] px-6 py-4 leading-[1rem] md:leading-[1.4rem] md:w-[39vw] 2xl:max-w-[40rem] rounded-2xl'>
               Hare Krishna Movement (HKM) was founded by His Divine Grace 
               <span className='font-extrabold [font-style:oblique_6deg]'> A.C. Bhaktivedanta Prabhupada,</span> 
@@ -27,7 +30,7 @@ const FounderSection = () => {
         <div className='hidden md:block absolute -bottom-[1.25rem] right-[2rem] bg-black w-2 h-2 rounded-full'></div> <div className='hidden md:block absolute -bottom-[1.125rem] right-[2.75rem] h-[1px] w-[20rem] bg-black'></div>
                 
 
-        <p className='hidden md:block absolute top-[26%] -right-[18%] rotate-[90deg] md:text-[1.5rem] lg:text-[2rem] font-urbanist font-bold text-[#FC4F4F] '>Stories that Ignite <span className='text-[#F47514]'> Change </span></p>
+        <p className='hidden md:block absolute top-[26%] -right-[18%] 2xl:-right-[13.75rem] rotate-[90deg] md:text-[1.5rem] lg:text-[2rem] font-urbanist font-bold text-[#FC4F4F] '>Stories that Ignite <span className='text-[#F47514]'> Change </span></p>
       </div>
     </section>
   );

@@ -9,22 +9,30 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-yellow-50 via-orange-100 to-yellow-50 px-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
-        <h1 className="text-4xl font-extrabold text-orange-500 mb-4">404</h1>
-        <p className="text-xl font-medium text-gray-700 mb-4">
-          Page Not Found
+    <div className="flex min-h-screen flex-col bg-neutral-background font-inter text-neutral-foreground">
+      <header className="px-[1.5rem] py-[1.5rem] sm:px-[2.5rem]">
+        <p className="text-[1.25rem] font-bold">
+          <span className="text-primary-blue">HARE KRISHNA</span>
+          <span className="text-accent-yellow"> VIDYA</span>
         </p>
-        <p className="text-sm text-gray-500 mb-8">
-          Sorry, the page <code className="bg-orange-50 px-2 py-1 rounded text-orange-600">{location.pathname}</code> doesn’t exist or has been moved.
-        </p>
-        <Link
-          to="/"
-          className="inline-block px-[1.25rem] py-[0.75rem] text-[0.8rem] font-semibold bg-orange-500 text-white rounded-[0.75rem] shadow hover:bg-orange-600 transition-colors"
-        >
-          Return to Home
-        </Link>
-      </div>
+      </header>
+      <main className="flex flex-1 items-center justify-center px-[1rem] pb-[4rem]">
+        <div className="w-full max-w-[32rem] rounded-[40px] bg-white p-[2rem] shadow-custom-mission-vision sm:p-[2.75rem]">
+          <p className="font-urbanist text-[4rem] font-bold leading-none text-primary-blue">404</p>
+          <h1 className="mt-[0.75rem] font-urbanist text-[1.75rem] font-bold">
+            Page Not Found
+          </h1>
+          <p className="mt-[0.75rem] text-[0.9375rem] leading-relaxed text-muted">
+            The page <code className="break-all rounded-[0.5rem] bg-cream px-[0.5rem] py-[0.125rem] text-[0.875rem] text-secondary-deep">{location.pathname}</code> doesn’t exist or has been moved. Check the address, or go back to the dashboard.
+          </p>
+          <Link
+            to="/"
+            className="mt-[2rem] inline-flex h-[2.75rem] items-center rounded-full bg-primary-background px-[1.5rem] text-[0.9375rem] font-semibold text-white transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-background focus-visible:ring-offset-2"
+          >
+            Back to Dashboard
+          </Link>
+        </div>
+      </main>
     </div>
   );
 };

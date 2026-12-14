@@ -11,7 +11,6 @@ This document describes the RESTful API endpoints for the Hare Krishna Vidya bac
 - [Applications](#applications)
 - [Grocery Items](#grocery-items)
 - [Kits](#kits)
-- [Campaigns](#campaigns)
 - [Payments](#payments)
 - [Updates (Admin)](#updates-admin)
 - [Health Check](#health-check)

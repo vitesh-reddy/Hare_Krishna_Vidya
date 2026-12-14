@@ -11,7 +11,6 @@ This document describes the RESTful API endpoints for the Hare Krishna Vidya bac
 - [Applications](#applications)
 - [Grocery Items](#grocery-items)
 - [Kits](#kits)
-- [Campaigns](#campaigns)
 - [Payments](#payments)
 - [Updates (Admin)](#updates-admin)
 - [Health Check](#health-check)
@@ -835,83 +834,6 @@ All admin routes require JWT authentication via cookies. The token is set automa
 
 ---
 
-## Campaigns
-
-### Public Routes
-
-#### Get Campaign Types
-- **GET** `/api/campaigns/types`
-  - **Response:**
-    ```json
-    [
-      {
-        "_id": "string",
-        "name": "string",
-        "description": "string"
-      }
-    ]
-    ```
-
-#### Upload Campaign Image
-- **POST** `/api/campaigns/upload-image`
-  - **Content-Type:** `multipart/form-data`
-  - **Request:** Form data with `image` file
-  - **Response:**
-    ```json
-    {
-      "url": "string (Cloudinary URL)"
-    }
-    ```
-
-#### Create Campaign
-- **POST** `/api/campaigns/create`
-  - **Request Body:**
-    ```json
-    {
-      "campaignType": "string (ObjectId)",
-      "campaignName": "string",
-      "goalAmount": "number",
-      "startDate": "number (milliseconds)",
-      "endDate": "number (milliseconds)",
-      "description": "string",
-      "uploadedImage": "string (optional)"
-    }
-    ```
-  - **Response:**
-    ```json
-    {
-      "_id": "string",
-      "campaignType": "string",
-      "campaignName": "string",
-      "goalAmount": "number",
-      "startDate": "date",
-      "endDate": "date",
-      "description": "string",
-      "uploadedImage": "string",
-      "createdAt": "date"
-    }
-    ```
-
-#### Get Published Campaigns
-- **GET** `/api/campaigns/published`
-  - **Response:**
-    ```json
-    [
-      {
-        "_id": "string",
-        "campaignType": { ... },
-        "campaignName": "string",
-        "goalAmount": "number",
-        "startDate": "date",
-        "endDate": "date",
-        "description": "string",
-        "uploadedImage": "string"
-      }
-    ]
-    ```
-
----
-
 ## Payments
 
 ### Create Order
@@ -946,8 +868,7 @@ All admin routes require JWT authentication via cookies. The token is set automa
         "amount": "number",
         "donationType": "string",
         "message": "string (optional)"
-      },
-      "campaignId": "string (optional)"
+      }
     }
     ```
   - **Response:**

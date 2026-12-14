@@ -12,7 +12,16 @@
   <meta name="theme-color" content="#646cff" />
   <meta name="robots" content="index, follow" />
   <link rel="shortcut icon" href="/assets/img_om.png" type="image/x-icon">
-  <link rel="preload" as="image" href="/assets/Home Hero Image.png" />
+  <script>
+    if (location.pathname === '/' || location.pathname === '/donate-amount') {
+      const heroPreload = document.createElement('link');
+      heroPreload.rel = 'preload';
+      heroPreload.as = 'image';
+      heroPreload.href = '/assets/optimized/home-hero-image.webp';
+      heroPreload.fetchPriority = 'high';
+      document.head.appendChild(heroPreload);
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 

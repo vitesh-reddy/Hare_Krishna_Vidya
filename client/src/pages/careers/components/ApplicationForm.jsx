@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useCareer } from '../../../contexts/CareerContext';
+import Loader from '../../../components/common/Loader';
 
 const ApplicationForm = () => {
   const { setStatus, selectedJob, applyForJob, isLoading } = useCareer();
@@ -177,8 +178,10 @@ const ApplicationForm = () => {
         <button
           onClick={handleSubmit}
           disabled={isLoading}
-          className={`mt-[1rem] bg-[#EA580C] text-white text-[0.6rem] font-semibold px-[0.75rem] py-[0.45rem] rounded-full flex items-center justify-center hover:bg-orange-600 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+          aria-busy={isLoading}
+          className={`mt-[1rem] bg-[#EA580C] text-white text-[0.6rem] font-semibold px-[0.75rem] py-[0.45rem] rounded-full flex items-center justify-center hover:bg-orange-600 ${isLoading ? 'gap-[0.375rem] opacity-50 cursor-not-allowed' : ''}`}
         >
+          {isLoading && <Loader size="button" />}
           {isLoading ? 'Submitting...' : 'Submit Application'}
           {!isLoading && (
             <img

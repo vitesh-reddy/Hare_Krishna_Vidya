@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useBlogs } from '../../../contexts/BlogContext';
 import { BlogCard } from './BlogCard';
 import { ArrowLeft } from 'lucide-react';
-import Loader from '../../../components/common/Loader';
+import BlurImage from '../../../components/common/BlurImage';
+import { Skeleton } from '../../../TSX-src/components/ui/skeleton';
 
 const BlogView = () => {
   const { id } = useParams();
@@ -28,7 +29,41 @@ const BlogView = () => {
 
   const otherBlogs = allBlogs.filter((b) => b._id !== id).slice(0, 3);
 
-  if (loading) return <Loader />;
+  const backButton = (
+    <button
+      onClick={() => navigate(-1)}
+      className="absolute z-50 top-[1.5rem] md:top-[2rem] left-[1.5rem] md:left-[2rem] text-[0.75rem] md:text-[0.9rem] px-[0.6rem] md:px-[0.75rem] py-[0.4rem] md:py-[0.45rem] bg-white/10 rounded-full"
+    >
+      <p className="flex items-center justify-center gap-[0.25rem]">
+        <ArrowLeft className="w-[0.85rem]" /> Back to Blogs
+      </p>
+    </button>
+  );
+
+  if (loading) {
+    return (
+      <div className="w-full bg-[#fdfcf9] text-[#1f1f1f]">
+        <div className="relative font-playfair w-full h-[35rem] 2xl:h-[50rem] bg-[#3d3d3d] flex items-center justify-center text-center text-white">
+          {backButton}
+          <div role="status" className="relative w-full z-10 px-[1.5rem] flex flex-col items-center animate-appear">
+            <span className="sr-only">Loading the post</span>
+            <Skeleton className="h-[2.25rem] md:h-[2.75rem] w-[60%] bg-white/20" />
+            <Skeleton className="mt-[0.75rem] h-[2.25rem] md:h-[2.75rem] w-[40%] bg-white/20" />
+            <Skeleton className="mt-[1.25rem] h-[1rem] w-[65%] bg-white/20" />
+            <Skeleton className="mt-[0.5rem] h-[1rem] w-[50%] bg-white/20" />
+            <Skeleton className="mt-[1rem] h-[1rem] w-[14rem] bg-white/20" />
+          </div>
+        </div>
+        <div className="w-[80vw] sm:w-[60vw] mt-[2rem] mb-[3rem] mx-auto flex flex-col gap-[0.75rem] animate-appear">
+          <Skeleton className="h-[1rem] w-full" />
+          <Skeleton className="h-[1rem] w-full" />
+          <Skeleton className="h-[1rem] w-[92%]" />
+          <Skeleton className="h-[1rem] w-full" />
+          <Skeleton className="h-[1rem] w-[70%]" />
+        </div>
+      </div>
+    );
+  }
   if (!blog) return <div className="text-center py-[2rem]">Blog not found</div>;
 
   const currentUrl = encodeURIComponent(window.location.href);
@@ -40,19 +75,17 @@ const BlogView = () => {
 
   return (
     <div className="w-full bg-[#fdfcf9] text-[#1f1f1f]">
-      <div
-        className="relative font-playfair w-full h-[35rem] 2xl:h-[50rem] bg-cover bg-center flex items-center justify-center text-center text-white"
-        style={{ backgroundImage: `url(${blog.image || '/assets/placeholder.png'})` }}
-      >
+      <div className="relative font-playfair w-full h-[35rem] 2xl:h-[50rem] flex items-center justify-center text-center text-white">
+        <BlurImage
+          src={blog.image}
+          alt=""
+          priority
+          sizes="100vw"
+          className="absolute inset-0 h-full w-full"
+          imgClassName="object-cover object-center"
+        />
         <div className="absolute inset-0 bg-black bg-opacity-50" />
-        <button
-          onClick={() => navigate(-1)}
-          className="absolute z-50 top-[1.5rem] md:top-[2rem] left-[1.5rem] md:left-[2rem] text-[0.75rem] md:text-[0.9rem] px-[0.6rem] md:px-[0.75rem] py-[0.4rem] md:py-[0.45rem] bg-white/10 rounded-full"
-        >
-          <p className="flex items-center justify-center gap-[0.25rem]">
-            <ArrowLeft className="w-[0.85rem]" /> Back to Blogs
-          </p>
-        </button>
+        {backButton}
         <div className="relative w-full z-10 px-[1.5rem]">
           <h1 className="w-[70%] mx-auto text-[1.75rem] md:text-[2.25rem] lg:text-[2.5rem] font-bold leading-tight line-clamp-4">
             {blog.title}
@@ -116,9 +149,9 @@ const BlogView = () => {
           <p className="text-[1.5rem] font-semibold mb-[2rem]">Continue Your Spiritual journey</p>
           <div className="flex flex-col md:flex-row justify-center items-center gap-[1rem] px-[3rem] sm:px-[5rem] max-w-[120rem] 2xl:mx-auto">
             {otherBlogs.map((b) => (
-              <div key={b._id} onClick={() => navigate(`/blogs/${b._id}`)} className="cursor-pointer">
+              <Link key={b._id} to={`/blogs/${b._id}`} className="cursor-pointer">
                 <BlogCard blog={b} key={b._id} />
-              </div>
+              </Link>
             ))}
           </div>
         </div>

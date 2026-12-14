@@ -1,6 +1,6 @@
 # Hare Krishna Vidya Server
 
-This is the backend server for the Hare Krishna Vidya project, providing RESTful APIs for donation management, blogs, jobs, campaigns, admin analytics, and more.
+This is the backend server for the Hare Krishna Vidya project, providing RESTful APIs for donation management, blogs, jobs, admin analytics, and more.
 
 ---
 
@@ -9,7 +9,6 @@ This is the backend server for the Hare Krishna Vidya project, providing RESTful
 - Donation APIs (amount & item donations)
 - Blog management (CRUD, pagination, subscriptions)
 - Careers/jobs management (CRUD, applications)
-- Fundraising campaigns (CRUD)
 - Grocery items & kits management
 - Recent activities & updates
 - File uploads (images, resumes)

@@ -1,5 +1,5 @@
 import express from 'express';
-import { getApplicationsByJobId, getApplicationById, updateApplicationStatus } from '../services/applicationServices.js';
+import { getApplicationsByJobId, getApplicationById, updateApplicationStatus, getApplicationsSummary } from '../services/applicationServices.js';
 import { verifyAdminToken } from '../middlewares/verifyAdminToken.js';
 
 const router = express.Router();
@@ -21,6 +21,15 @@ router.patch('/:id/status', async (req, res) => {
     res.status(200).json({ message: 'Status updated', applicant: updatedApplication });
   } catch (error) {
     res.status(400).json({ error: 'Failed to update application status' });
+  }
+});
+
+router.get('/summary', async (req, res) => {
+  try {
+    const summary = await getApplicationsSummary();
+    res.status(200).json({ summary });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to get applications summary' });
   }
 });
 

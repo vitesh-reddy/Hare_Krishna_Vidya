@@ -1,5 +1,6 @@
 import React from 'react';
 import WhiteGlowDiv from './WhiteGlowDiv';
+import BlurImage from './BlurImage';
 
   const galleryImages = [
     { src: '/assets/img_image_15.png', alt: 'Children receiving education' },
@@ -28,30 +29,30 @@ const GallerySection = () => {
         <div className="hidden sm:flex justify-evenly items-start space-x-8">
           <div className="space-y-12">
             <div className="overflow-hidden bg-white rounded-[20px] p-0 group shadow-[15px_15px_38px_rgba(209,213,215,0.9)]">
-              <img
-                loading="lazy"
+              <BlurImage
                 src={galleryImages[0].src}
                 alt={galleryImages[0].alt}
-                className="w-full  object-cover "
+                className="w-full"
+                imgClassName="object-cover"
               />
             </div>
             <div className="overflow-hidden bg-white rounded-[20px] p-0 group shadow-[15px_15px_38px_rgba(209,213,215,0.9)]">
-              <img
-                loading="lazy"
+              <BlurImage
                 src={galleryImages[3].src}
                 alt={galleryImages[3].alt}
-                className="w-full object-cover "
+                className="w-full"
+                imgClassName="object-cover"
               />
             </div>
           </div>
 
           <div className="">
             <div className="overflow-hidden bg-white rounded-[20px] p-0 mb-auto group shadow-[15px_15px_38px_rgba(209,213,215,0.9)]">
-              <img
-                loading="lazy"
+              <BlurImage
                 src={galleryImages[1].src}
                 alt={galleryImages[1].alt}
-                className="w-full object-cover "
+                className="w-full"
+                imgClassName="object-cover"
               />
             </div>
 
@@ -70,27 +71,27 @@ const GallerySection = () => {
 
           <div className="space-y-12">
             <div className="overflow-hidden bg-white rounded-[20px] p-0 group shadow-[15px_15px_38px_rgba(209,213,215,0.9)]">
-              <img
-                loading="lazy"
+              <BlurImage
                 src={galleryImages[2].src}
                 alt={galleryImages[2].alt}
-                className="w-full object-cover "
+                className="w-full"
+                imgClassName="object-cover"
               />
             </div>
             <div className="overflow-hidden bg-white rounded-[20px] p-0 group shadow-[15px_15px_38px_rgba(209,213,215,0.9)]">
-              <img
-                loading="lazy"
+              <BlurImage
                 src={galleryImages[4].src}
                 alt={galleryImages[4].alt}
-                className="w-full object-cover "
+                className="w-full"
+                imgClassName="object-cover"
               />
             </div>
           </div>
         </div>
         <div className='flex sm:hidden flex-col space-y-5 items-center px-[4rem]'>
-          <img  loading="lazy" className='rounded-[2rem]' src={galleryImages[1].src} alt={galleryImages[1].alt}/>
-          <img  loading="lazy" className='rounded-[2rem]' src={galleryImages[4].src} alt={galleryImages[1].alt}/>
-          <img  loading="lazy" className='rounded-[2rem]' src={galleryImages[0].src} alt={galleryImages[0].alt}/>
+          <BlurImage className='w-full rounded-[2rem]' src={galleryImages[1].src} alt={galleryImages[1].alt}/>
+          <BlurImage className='w-full rounded-[2rem]' src={galleryImages[4].src} alt={galleryImages[1].alt}/>
+          <BlurImage className='w-full rounded-[2rem]' src={galleryImages[0].src} alt={galleryImages[0].alt}/>
         </div>
       </div>
     </section>

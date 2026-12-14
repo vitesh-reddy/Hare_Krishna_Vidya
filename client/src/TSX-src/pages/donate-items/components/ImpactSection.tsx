@@ -10,51 +10,61 @@ const ImpactSection = () => {
   ];
 
   return (
-    <section className="py-20 bg-white">
-      <div className="container mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-6">
-            Your Kindness in <span className="text-orange-600">Action</span>
+    <section className="py-[4rem] md:py-[5rem]">
+      <div className="mx-auto max-w-[80rem] px-[1.5rem] md:px-[2.5rem]">
+        <div className="mb-[2.5rem] text-center">
+          <h2 className="font-urbanist text-[2rem] font-extrabold text-[#2c2c2c] md:text-[2.75rem]">
+            Your Kindness in <span className="text-accent-yellow [font-style:oblique_6deg]">Action</span>
           </h2>
         </div>
-        
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
-          {stats.map((stat, index) => (
-            <div key={index} className="text-center group">
-              <div className="bg-orange-50 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-4 group-hover:bg-orange-100 transition-colors duration-300">
-                <span className="text-3xl font-bold text-orange-600">{stat.number}</span>
+
+        <div className="rounded-[40px] bg-[#edf2f7cc] p-[1.5rem] shadow-[0px_4px_12px_rgba(136,136,136,0.35)] md:p-[2rem]">
+          <div className="inline-flex items-center gap-[0.75rem] rounded-[24px] bg-gradient-to-r from-[#e8e8e8] to-white px-[1rem] py-[0.75rem] shadow-custom-numKeys">
+            <img loading="lazy" src="/assets/img_shines.png" alt="" className="h-[1.125rem] w-[1.125rem]" />
+            <span className="font-inter text-[1rem] font-semibold text-black">Karma Insights</span>
+          </div>
+          <dl className="mt-[1.75rem] grid grid-cols-2 gap-[1.5rem] md:grid-cols-4">
+            {stats.map((stat, index) => (
+              <div key={index} className="flex flex-col-reverse">
+                <dt className="mt-[0.375rem] font-inter text-[0.9375rem] font-semibold text-[#505051]">{stat.label}</dt>
+                <dd className="font-urbanist text-[2rem] font-bold leading-none text-[#2c2c2c] md:text-[2.5rem]">{stat.number}</dd>
               </div>
-              <h3 className="text-lg font-semibold text-gray-700">{stat.label}</h3>
-            </div>
-          ))}
+            ))}
+          </dl>
         </div>
-        
-        <div className="bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl p-8 md:p-12 max-w-4xl mx-auto">
-          <div className="md:flex items-center space-y-6 md:space-y-0 md:space-x-8">
-            <div className="md:w-1/3">
-              <img  loading="lazy" 
-                src="https://images.unsplash.com/photo-1594824452518-1d67e5b1fe1c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
-                alt="Beneficiary"
-                className="w-32 h-32 rounded-full object-cover mx-auto border-4 border-white shadow-lg"
-              />
-            </div>
-            <div className="md:w-2/3 text-center md:text-left">
-              <blockquote className="text-lg md:text-xl text-gray-700 italic mb-4">
-                "The education kit helped my daughter continue her studies during difficult times. 
+
+        <div className="mt-[2rem] grid gap-[1.5rem] lg:grid-cols-3">
+          <figure className="flex flex-col gap-[1.5rem] rounded-[2rem] bg-[#0b3954] p-[1.75rem] md:flex-row md:items-center md:p-[2.5rem] lg:col-span-2">
+            <span
+              className="flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center rounded-full bg-[#f4a261] font-urbanist text-[1.75rem] font-bold text-[#0b3954]"
+              aria-hidden="true"
+            >
+              P
+            </span>
+            <div>
+              <blockquote className="font-inter text-[1.0625rem] leading-relaxed text-white md:text-[1.25rem]">
+                "The education kit helped my daughter continue her studies during difficult times.
                 Now she dreams of becoming a teacher to help other children like her."
               </blockquote>
-              <cite className="text-orange-600 font-semibold">- Priya, Mother of Kit Recipient</cite>
+              <figcaption className="mt-[1rem] font-inter text-[0.9375rem] font-semibold text-[#f4a261]">
+                Priya, Mother of Kit Recipient
+              </figcaption>
             </div>
-          </div>
-        </div>
-        
-        <div className="mt-16 max-w-2xl mx-auto">
-          <div className="bg-gray-100 rounded-full h-4 mb-4">
-            <div className="bg-gradient-to-r from-orange-500 to-orange-600 h-4 rounded-full w-3/4 transition-all duration-1000"></div>
-          </div>
-          <div className="flex justify-between text-sm text-gray-600">
-            <span>Monthly Goal Progress</span>
-            <span>75% Complete</span>
+          </figure>
+
+          <div className="flex flex-col justify-center rounded-[2rem] bg-white p-[1.75rem] shadow-custom-mission-vision">
+            <p className="font-urbanist text-[2.75rem] font-bold leading-none text-[#2c2c2c]">75%</p>
+            <p className="mt-[0.375rem] font-inter text-[0.9375rem] font-semibold text-[#656565]">Monthly Goal Progress</p>
+            <div
+              role="progressbar"
+              aria-label="Monthly Goal Progress"
+              aria-valuenow={75}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="mt-[1.25rem] h-[0.75rem] rounded-full bg-[#e0e0e0]"
+            >
+              <div className="h-full w-3/4 rounded-full bg-[#e76f51]" />
+            </div>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ThreeDot } from 'react-loading-indicators';
+import Loader from '../../../components/common/Loader';
 import { Link } from 'react-router-dom';
 
 const ContactForm = ({ formState, onSubmit }) => {
@@ -193,10 +193,14 @@ const ContactForm = ({ formState, onSubmit }) => {
         <button
           type="submit"
           disabled={formState === 'submitting'}
+          aria-busy={formState === 'submitting'}
           className="w-full bg-[#E76F51] hover:bg-orange-600 text-white font-semibold py-3 px-6 text-[0.85rem] rounded-[0.5rem] flex items-center justify-center"
         >
           {formState === 'submitting' ? (
-            <ThreeDot key={'loading'} color="#fff" size="small" text="" textColor="" />
+            <span key={'loading'} className="flex h-[1.5em] items-center">
+              <Loader size="button" />
+              <span className="sr-only">Sending message</span>
+            </span>
           ) : (
             <p key={'sendMessage'}>Send message</p>
           )}

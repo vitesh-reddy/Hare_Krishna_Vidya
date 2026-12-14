@@ -124,24 +124,26 @@ const BlogEditor = forwardRef(({
   ];
 
   return (
-    <div className="max-w-4xl mx-auto bg-white relative shadow-lg rounded-xl p-6 border border-gray-200">
-      <div className="mb-8">
+    <div className="relative mx-auto rounded-[24px] bg-white p-[1.25rem] shadow-custom-mission-vision sm:p-[2.5rem]">
+      <div className="mb-[1rem]">
         <input
           type="text"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
           placeholder="Title"
-          className="w-full text-[1.25rem] font-bold border-none outline-none text-gray-900 placeholder-gray-400 leading-tight tracking-tight focus:ring-0"
+          aria-label="Blog title"
+          className="w-full border-b-2 border-transparent bg-transparent pb-[0.25rem] font-playfair text-[1.75rem] font-bold leading-tight text-[#1f1f1f] outline-none placeholder:text-[#9a948c] focus-visible:border-primary-background sm:text-[2.25rem]"
         />
       </div>
 
-      <div className="mb-12">
+      <div className="mb-[2rem]">
         <input
           type="text"
           value={excerpt}
           onChange={(e) => onExcerptChange(e.target.value)}
-          placeholder="Tell your story..."
-          className="w-full text-[1rem] text-gray-600 border-none outline-none placeholder-gray-400 leading-relaxed font-light focus:ring-0"
+          placeholder="Short summary, shown under the title"
+          aria-label="Blog summary"
+          className="w-full border-b-2 border-transparent bg-transparent pb-[0.25rem] font-playfair text-[1.0625rem] leading-relaxed text-[#4a4a4a] outline-none placeholder:text-[#8a847c] focus-visible:border-primary-background sm:text-[1.1875rem]"
         />
       </div>
 
@@ -152,15 +154,8 @@ const BlogEditor = forwardRef(({
           onChange={onContentChange}
           modules={modules}
           formats={formats}
-          className="mb-[4rem]"
+          className="[&_.ql-container]:border-0 [&_.ql-container]:font-playfair [&_.ql-container]:text-[1.125rem] [&_.ql-editor]:min-h-[400px] [&_.ql-editor]:px-0 [&_.ql-editor]:leading-[1.9] [&_.ql-editor.ql-blank]:before:left-0 [&_.ql-editor.ql-blank]:before:content-[attr(data-placeholder)] [&_.ql-editor.ql-blank]:before:font-normal [&_.ql-editor.ql-blank]:before:not-italic [&_.ql-editor.ql-blank]:before:text-[#8a847c] [&_.ql-toolbar]:sticky [&_.ql-toolbar]:top-[8.5rem] [&_.ql-toolbar]:z-10 [&_.ql-toolbar]:rounded-full [&_.ql-toolbar]:border-0 [&_.ql-toolbar]:bg-cream [&_.ql-toolbar]:px-[1rem] [&_.ql-toolbar]:font-inter lg:[&_.ql-toolbar]:top-[5.5rem]"
           placeholder="Write your story..."
-          style={{
-            fontFamily: '"Georgia", "Times New Roman", serif',
-            fontSize: '1.25rem',
-            lineHeight: '2',
-            letterSpacing: '0.01em',
-            minHeight: '400px',
-          }}
         />
       )}
     </div>

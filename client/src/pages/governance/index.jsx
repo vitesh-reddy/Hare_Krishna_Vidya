@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion';
+import BlurImage from '@/components/common/BlurImage';
 import BoardofTrusteesSection from './components/BoardofTrusteesSection';
 import LeadershipTeamSection from './components/LeadershipTeamSection';
 import OfficersSection from './components/OfficersSection';
@@ -27,7 +28,9 @@ const GovernancePage = () => {
           <LeadershipTeamSection/>
           <OfficersSection/>
           <ManagementTeamSection/>
-          <img  loading="lazy" className='pb-[2rem] lg:py-[4rem] w-[80%] sm:w-[65%] md:w-[70%] lg:w-[60%] mx-auto' src="/assets/Executive Assistants.png" alt="Executive Assistants" />
+          <div className='pb-[2rem] lg:py-[4rem]'>
+            <BlurImage className='w-[80%] sm:w-[65%] md:w-[70%] lg:w-[60%] mx-auto' src="/assets/Executive Assistants.png" alt="Executive Assistants" />
+          </div>
         </main>
       </div>
     </motion.div>

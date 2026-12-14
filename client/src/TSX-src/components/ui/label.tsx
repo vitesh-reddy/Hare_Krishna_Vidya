@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../../lib/utils"
 
 const labelVariants = cva(
-  "text-[0.875rem] font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+  "font-inter text-[0.875rem] font-medium leading-none text-[#2c2c2c] peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
 )
 
 

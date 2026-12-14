@@ -27,39 +27,43 @@ const LoginForm = ({ switchToForgot }) => {
   return (
     <form onSubmit={handleLogin} className="space-y-[1rem]">
       <div>
-        <label className="text-[0.875rem] text-[#374151] dark:text-[#D1D5DB]">Email</label>
+        <label htmlFor="login-email" className="block text-[0.875rem] font-medium text-[#3a3a3a]">Email</label>
         <input
+          id="login-email"
           type="email"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="w-full mt-[0.25rem] p-[0.5rem] rounded border border-[#D1D5DB] dark:border-[#4B5563] bg-white dark:bg-[#374151] text-[#1F2937] dark:text-white"
+          className="w-full mt-[0.375rem] h-[2.875rem] px-[1rem] rounded-full border border-[#D9DEE4] bg-white text-[0.9375rem] text-neutral-foreground focus-visible:outline-none focus-visible:border-primary-background focus-visible:ring-2 focus-visible:ring-primary-background/25"
         />
       </div>
 
       <div>
-        <label className="text-[0.875rem] text-[#374151] dark:text-[#D1D5DB]">Password</label>
+        <label htmlFor="login-password" className="block text-[0.875rem] font-medium text-[#3a3a3a]">Password</label>
         <input
+          id="login-password"
           type="password"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          className="w-full mt-[0.25rem] p-[0.5rem] rounded border border-[#D1D5DB] dark:border-[#4B5563] bg-white dark:bg-[#374151] text-[#1F2937] dark:text-white"
+          className="w-full mt-[0.375rem] h-[2.875rem] px-[1rem] rounded-full border border-[#D9DEE4] bg-white text-[0.9375rem] text-neutral-foreground focus-visible:outline-none focus-visible:border-primary-background focus-visible:ring-2 focus-visible:ring-primary-background/25"
         />
       </div>
 
       <button
         type="submit"
-        className="w-full py-[0.5rem] bg-[#F97316] hover:bg-[#EA580C] text-white font-semibold rounded dark:bg-[#FDBA74] dark:hover:bg-[#EA580C]"
+        className="w-full h-[3rem] mt-[0.5rem] rounded-full bg-secondary-deep text-[0.9375rem] font-semibold text-white hover:brightness-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-background focus-visible:ring-offset-2"
       >
-        Login
+        Log In
       </button>
 
       <div className="text-center mt-[0.5rem]">
         <button
           type="button"
           onClick={switchToForgot}
-          className="text-[0.875rem] text-[#EA580C] hover:underline dark:text-[#FDBA74]"
+          className="rounded-full px-[0.5rem] py-[0.25rem] text-[0.875rem] font-semibold text-primary-blue underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-background"
         >
           Forgot Password?
         </button>

@@ -1,10 +1,11 @@
 import React from 'react';
+import BlurImage from '@/components/common/BlurImage';
 
 const DonationJourneySection = () => {
   return (
     <section className="relative flex flex-col items-center pb-12 px-16 sm:pb-16 lg:pb-0 w-full max-w-[120rem]">
-      <img loading="lazy" className='mt-[4rem] hidden sm:block' src="/assets/Full Mobile.png" draggable={false} alt="Donation Journey" />
-      <img loading="lazy" className='mt-[4rem] block sm:hidden h-[30rem]' src="/assets/Mobile.png" draggable={false} alt="Donation Journey" />
+      <BlurImage className='mt-[4rem] hidden sm:block' src="/assets/Full Mobile.png" draggable={false} alt="Donation Journey" />
+      <BlurImage className='mt-[4rem] block sm:hidden h-[30rem]' imgClassName='w-auto' src="/assets/Mobile.png" draggable={false} alt="Donation Journey" />
       <div className="hidden max-w-7xl mx-auto w-full">
         <div className="flex justify-center items-center w-full">
           <div className="relative left-1 overflow-hidden bg-[#f4a261] w-[50%] p-8 lg:p-12 rounded-[50px_0px_0px_50px]">

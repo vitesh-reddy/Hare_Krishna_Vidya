@@ -1,9 +1,9 @@
 import React from 'react'
 
 const CurriculumSection = () => {
-  const points = [{ point: "Moral Values & Ethics", imgUrl : 'assets/Curriculum 1.gif'},
-									{ point: "Incredible Culture & Heritage of Bharat",  imgUrl : 'assets/Curriculum 2.gif'},
-									{ point: "Life skills for contemporary world", imgUrl : 'assets/Curriculum 3.gif'},
+  const points = [{ point: "Moral Values & Ethics", imgUrl : '/assets/optimized/curriculum-1.webp'},
+									{ point: "Incredible Culture & Heritage of Bharat",  imgUrl : '/assets/optimized/curriculum-2.webp'},
+									{ point: "Life skills for contemporary world", imgUrl : '/assets/optimized/curriculum-3.webp'},
 								];
   return (
     <section className='relative flex flex-col items-center space-y-4 bg-[#EDF2F7] mx-[1rem] sm:mx-[3rem] rounded-xl mt-[1rem] sm:mt-[7rem] px-[1.5rem] py-[1rem]'>
@@ -13,7 +13,7 @@ const CurriculumSection = () => {
 				<div className='flex flex-col items-center justify-evenly space-y-7 pt-10 pb-20'>
           {points.map(({point, imgUrl}, idx) => {
 						return (<p key={idx} className='bg-[#E76F51] rounded-full sm:rounded-[1rem] text-white px-4 py-3 sm:px-6 sm:py-4 text-[0.73rem] sm:text-[1rem] md:text-[1.5rem] lg:text-[1.75rem] font-urbanist font-bold flex items-center justify-center gap-3 sm:gap-6'>
-							<img  loading="lazy" className='inline w-[2.5rem] md:w-[3rem] lg:w-[3.5rem] rounded-full sm:rounded-[1rem]' src={imgUrl} alt="GIF" /> {point}
+							<img  loading="lazy" decoding="async" width={112} height={112} className='inline w-[2.5rem] md:w-[3rem] lg:w-[3.5rem] rounded-full sm:rounded-[1rem]' src={imgUrl} alt="GIF" /> {point}
 						</p>);})						
           }				
         </div>

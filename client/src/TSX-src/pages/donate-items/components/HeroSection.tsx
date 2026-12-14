@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Button } from '../../../components/ui/button';
+import BlurImage from '../../../../components/common/BlurImage';
 
 const HeroSection = () => {
   const scrollToKits = () => {
@@ -10,42 +11,49 @@ const HeroSection = () => {
     }
   };
 
+  const scrollToGroceries = () => {
+    const grocerySection = document.getElementById('grocery-section');
+    if (grocerySection) {
+      grocerySection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
 return (
-  <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-[#FFF7ED] to-[#FEF3C7] overflow-hidden dark:from-[#7C2D12] dark:to-[#B45309]">
-    <div className="absolute inset-0 bg-[#000000]/20"></div>
-    <div 
-      className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-50"
-      style={{
-        backgroundImage: "url('https://images.unsplash.com/photo-1497486751825-1233686d5d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80')"
-      }}
-    ></div>
-    
-    <div className="relative z-10 text-center px-[1.5rem] max-w-[64rem] mx-auto">
-      <h1 className="text-[2.75rem] md:text-[3.5rem] font-bold text-[#1F2937] mb-[1.5rem] leading-[1.125] dark:text-[#F5F7FD]">
-        Support Lives with
-        <span className="text-[#F97316] block dark:text-[#FDBA74]">Essential Kits</span>
+  <section className="relative mx-auto w-[95%] max-w-[120rem] overflow-hidden rounded-[40px] bg-[#001b2c] h-[32rem] md:h-[38rem] lg:h-[42rem]">
+    <BlurImage
+      src="/assets/img_image_14.png"
+      alt="Children receiving food packets"
+      priority
+      className="absolute inset-0 opacity-60"
+      imgClassName="object-cover"
+    />
+    <div className="absolute inset-0 bg-black/25" aria-hidden="true" />
+
+    <div className="relative z-10 flex h-full flex-col items-center justify-center px-[1.5rem] text-center">
+      <h1 className="max-w-[50rem] font-urbanist text-[2rem] font-bold leading-[1.15] text-white sm:text-[2.5rem] md:text-[3rem] lg:text-[3.35rem]">
+        Support Lives with <span className="text-[#f4a261] [font-style:oblique_6deg]">Essential Kits</span>
       </h1>
-      
-      <p className="text-[1.125rem] md:text-[1.25rem] text-[#374151] mb-[2rem] max-w-[32rem] mx-auto leading-relaxed dark:text-[#D1D5DB]">
-        Empower underprivileged communities through meaningful contributions. 
+
+      <p className="mt-[1rem] max-w-[36rem] font-inter text-[1rem] font-[350] leading-relaxed text-white md:text-[1.25rem]">
+        Empower underprivileged communities through meaningful contributions.
         Every kit you donate creates lasting change in someone's life.
       </p>
-      
-      <Button 
-        onClick={scrollToKits}
-        className="bg-[#F97316] hover:bg-[#EA580C] text-[#FFFFFF] px-[2rem] py-[1rem] text-[1.125rem] font-semibold rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
-      >
-        Donate a Kit
-      </Button>
-      
-      <div className="mt-[3rem] text-[0.875rem] text-[#4B5563] dark:text-[#9CA3AF]">
-        <p>Join thousands of donors making a difference</p>
-      </div>
-    </div>
-    
-    <div className="absolute bottom-[2rem] left-1/2 transform -translate-x-1/2 animate-bounce">
-      <div className="w-[1.5rem] h-[2.5rem] border-2 border-[#9CA3AF] rounded-full flex justify-center dark:border-[#6B7280]">
-        <div className="w-[0.25rem] h-[0.75rem] bg-[#9CA3AF] rounded-full mt-[0.5rem] animate-pulse dark:bg-[#6B7280]"></div>
+
+      <div className="mt-[2.5rem] flex flex-col items-center gap-[1rem] rounded-[2rem] bg-white/15 p-[1rem] backdrop-blur-md md:flex-row md:p-[0.625rem] md:pl-[1.5rem]">
+        <p className="font-inter text-[0.9375rem] text-white">Join thousands of donors making a difference</p>
+        <div className="flex flex-col gap-[0.5rem] sm:flex-row">
+          <Button size="lg" onClick={scrollToKits}>
+            Donate a Kit
+          </Button>
+          <Button
+            size="lg"
+            variant="outline"
+            onClick={scrollToGroceries}
+            className="border-transparent bg-white text-[#2c2c2c] hover:border-transparent hover:bg-[#f9f9f9]"
+          >
+            Browse Grocery Items
+          </Button>
+        </div>
       </div>
     </div>
   </section>

@@ -1,4 +1,5 @@
 import WhiteGlowDiv from '@/components/common/WhiteGlowDiv'
+import BlurImage from '@/components/common/BlurImage';
 import React from 'react'
 
 const ExistanceSection = () => {
@@ -10,7 +11,7 @@ const ExistanceSection = () => {
             <p className='font-inter text-[0.9rem] font-medium text-[#2C2C2C] w-[18rem] md:w-[29rem]'>Because every child deserves a chance to learn, grow, and thrive — no matter where they come from.</p>
         </div>
         <img loading="lazy" src="/assets/Vector 2.png" alt="Vector" className='w-[53%] mx-auto mb-64 scale-0 lg:scale-100 hidden' />
-        <img loading="lazy" src="assets/Why We Exist Desktop.png" draggable={false} alt="Why We Exist Desktop" className='hidden md:block'/>
+        <BlurImage src="assets/Why We Exist Desktop.png" draggable={false} alt="Why We Exist Desktop" className='hidden md:block'/>
 
 				<div className='relative md:hidden flex flex-col items-center px-6 py-10'>
   			<div className='absolute top-[3rem] bottom-[6rem] w-px bg-[#f4a26199]'></div>

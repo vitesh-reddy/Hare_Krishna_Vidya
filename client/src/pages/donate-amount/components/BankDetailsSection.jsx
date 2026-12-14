@@ -1,4 +1,5 @@
 import React from 'react';
+import BlurImage from '@/components/common/BlurImage';
 const BankDetailsSection = () => {
   return (
     <div className="w-full flex flex-col md:flex-row justify-between items-center gap-8 border border-dashed rounded-lg px-[3rem] sm:px-[6  rem] md:px-[6rem]">
@@ -21,8 +22,7 @@ const BankDetailsSection = () => {
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center">
-        <img
-          loading="lazy"
+        <BlurImage
           src="/assets/QR Code.png"
           alt="QR Code"
           className="w-[15rem] sm:w-[20rem] md:w-[27rem]"
