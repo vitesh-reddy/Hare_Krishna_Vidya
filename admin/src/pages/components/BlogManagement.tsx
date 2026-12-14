@@ -358,6 +358,7 @@ const BlogManagement = () => {
         </div>
 
         <div
+          id='blogContent'
           className="w-[60vw] mt-[2rem] mx-auto"
           dangerouslySetInnerHTML={{ __html: previewPost.content }}
         />
