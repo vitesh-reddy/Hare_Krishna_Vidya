@@ -1,5 +1,6 @@
-// Web versions of the photos in public/assets, made with sips + cwebp. Each key is the original
-// path the pages use; `placeholder` is a ~32px blurred copy inlined so it shows before any request.
+// Web versions of the site's photos, made with sips + cwebp from the original PNGs, which git history
+// keeps. Each key is the path the pages use; `placeholder` is a ~32px blurred copy inlined so it shows
+// before any request.
 export const optimizedImages = {
   '/assets/Home Hero Image.png': {
     src: '/assets/optimized/home-hero-image.webp',

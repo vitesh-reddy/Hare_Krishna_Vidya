@@ -51,7 +51,7 @@ const Mission_VisionSection = () => {
   const content = status === 'mission' ? contents.mission : contents.vision;
 
   return (
-    <section className="flex flex-col items-start 2xl:px-[10rem] mb-[4rem]">
+    <section className="flex flex-col items-start 2xl:px-[10rem] 2xl:max-w-[110rem] 2xl:mx-auto mb-[4rem]">
       <div className="hidden md:block relative w-[480px] bg-black">
         <div
           onClick={() => handleStatusChange('mission')}
@@ -67,7 +67,7 @@ const Mission_VisionSection = () => {
         </div>
       </div>
 
-      <div className="hidden md:flex w-[96.5%] max-w-[90rem] mt-[2.6rem] h-[550px]">
+      <div className="hidden md:flex w-[96.5%] 2xl:w-full max-w-[90rem] mt-[2.6rem] h-[550px]">
         <div
           className={`w-[50%] p-[3rem] rounded-[0px_0px_0px_30px] flex flex-col justify-evenly transition-all duration-500`}
           style={{ backgroundColor: content.bgColor }}

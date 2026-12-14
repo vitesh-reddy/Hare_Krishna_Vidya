@@ -319,61 +319,56 @@ const BlogManagement = () => {
 
   if (previewPost) {
     return (
-      <div className="w-full pb-[3rem] text-[#1f1f1f]">
-        <div className="mb-[1rem] flex flex-wrap items-center justify-between gap-[0.75rem]">
-          <Button variant="outline" onClick={() => setPreviewPost(null)}>
-            <ArrowLeft />
-            Back to Blogs
-          </Button>
-          <p className="text-[0.875rem] text-muted">This is how the post reads on the donor site.</p>
-        </div>
-
-        <div className="relative flex min-h-[24rem] items-center justify-center overflow-hidden rounded-[40px] bg-[#001b2c] text-center font-playfair text-white sm:min-h-[30rem]">
-          {previewPost.image && (
-            <img src={previewPost.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          )}
-          <div className="absolute inset-0 bg-black/50" />
-          <div className="relative z-10 px-[1.5rem] py-[3rem]">
-            <h1 className="mx-auto w-full text-[1.75rem] font-bold leading-tight sm:w-[80%] md:text-[2.25rem] lg:text-[2.5rem]">
+      <div className="w-full pb-[5rem] bg-[#fdfcf9] text-[#1f1f1f] min-h-screen">
+        <div
+          className="relative font-playfair w-full h-[30rem] bg-cover bg-center flex items-center justify-center text-center text-white"
+          style={{ backgroundImage: `url(${previewPost.image || '/assets/placeholder.png'})` }}
+        >
+          <button
+            onClick={() => setPreviewPost(null)}
+            className="z-50 absolute top-[1.5rem] md:top-[2rem] left-[1.5rem] md:left-[2rem] text-[0.75rem] md:text-[0.9rem] px-[0.6rem] md:px-[0.75rem] py-[0.4rem] md:py-[0.45rem] bg-white/10 rounded-full"
+          >
+            <p className="flex items-center justify-center gap-[0.25rem]">
+              <ArrowLeft className="w-[0.85rem]" /> Back to Editor
+            </p>
+          </button>
+          <div className="absolute inset-0 bg-black bg-opacity-50" />
+          <div className="relative z-10 px-[1.5rem]">
+            <h1 className="w-[70%] mx-auto text-[1.75rem] md:text-[2.25rem] lg:text-[2.5rem] font-bold leading-tight">
               {previewPost.title}
             </h1>
             {previewPost.excerpt && (
-              <p className="mx-auto mt-[0.5rem] w-full text-[1rem] sm:w-[80%] lg:text-[1.125rem]">
+              <p className="w-[80%] mx-auto text-[1rem] lg:text-[1.125rem] mt-[0.5rem]">
                 {previewPost.excerpt}
               </p>
             )}
-            <div className="mt-[0.75rem] text-[0.875rem] opacity-90">
-              <p className="flex flex-wrap items-center justify-center gap-x-[1rem] gap-y-[0.5rem] text-[0.8125rem] leading-[1rem] md:text-[0.9375rem]">
-                <span className="flex items-center gap-[0.5rem]">
-                  <img loading="lazy" src="/assets/Profile Icon.svg" alt="" draggable={false} />
-                  By {previewPost.author}
-                </span>
-                <span className="flex items-center gap-[0.5rem]">
-                  <img loading="lazy" src="/assets/Calendar Icon.svg" alt="" draggable={false} />
-                  {new Date(previewPost.date).toLocaleDateString('en-US', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric',
-                  })}
-                </span>
+            <div className="text-[0.875rem] mt-[0.5rem] opacity-80">
+              <p className="leading-[1rem] text-[0.75rem] sm:text-[0.8rem] md:text-[0.9rem] lg:text-[1rem] flex items-center justify-center gap-[0.5rem]">
+                <img  loading="lazy" src="/assets/Profile Icon.svg" alt="" draggable={false} />
+                By {previewPost.author} &nbsp; • &nbsp;
+                <img  loading="lazy" src="/assets/Calendar Icon.svg" alt="" draggable={false} />
+                {new Date(previewPost.date).toLocaleDateString('en-US', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })}
               </p>
             </div>
           </div>
         </div>
 
         <div
-          className="mx-auto mt-[2rem] w-full max-w-[48rem] rounded-[24px] bg-white p-[1.5rem] font-playfair text-[1rem] shadow-custom-mission-vision sm:p-[2.5rem] [&_a]:text-[#1d4ed8] [&_a]:underline"
+          className="w-[60vw] mt-[2rem] mx-auto"
           dangerouslySetInnerHTML={{ __html: previewPost.content }}
         />
 
-        <div className="fixed bottom-[1.5rem] right-[1.5rem] z-50 hidden md:block">
+        <div className="fixed bottom-6 right-6 z-50 hidden md:block">
           <Button
             onClick={() => setPreviewPost(null)}
-            size="icon"
-            aria-label="Back to Blogs"
-            className="h-[3.5rem] w-[3.5rem] shadow-[0_12px_30px_rgba(0,27,44,0.3)] [&_svg]:size-[1.5rem]"
+            variant="outline"
+            className="bg-orange-500 text-white hover:bg-orange-600 border-none rounded-full p-4 shadow-lg hover:shadow-xl transition-all duration-300"
           >
-            <ArrowLeft />
+            <ArrowLeft className="w-6 h-6" />
           </Button>
         </div>
       </div>

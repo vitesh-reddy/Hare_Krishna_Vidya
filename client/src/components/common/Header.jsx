@@ -162,10 +162,9 @@ const Header = () => {
                 { path: '/about-us', label: 'About Us' },
                 { path: '/our-initiative', label: 'Our Initiative' },
                 { path: '/gallery', label: 'Gallery' },
-                { path: '/admin', label: 'Admin' },
                 { path: '/blogs', label: 'Blogs' },
                 { path: '/contact', label: 'Contact Us' },
-                { path: '/advertforcampaign', label: 'Campaigns' }
+                // { path: '/advertforcampaign', label: 'Campaigns' }
               ].map((item, index) => (
                 <Link
                   key={item.path}

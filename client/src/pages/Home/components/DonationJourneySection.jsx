@@ -61,7 +61,7 @@ const DonationJourneySection = () => {
                   <img
                     loading="lazy"
                     className="w-full rounded-3xl z-1"
-                    src="assets/img_image_14.png"
+                    src="/assets/optimized/img-image-14.webp"
                     alt="Annadhanam"
                   />
                   <div className="absolute rounded-3xl inset-0 flex flex-col justify-center items-center text-white z-10">
